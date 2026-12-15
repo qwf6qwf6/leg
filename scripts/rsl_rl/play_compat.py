@@ -705,16 +705,18 @@ def main():
 
                 if cmd_info.get("has_input", False) or jump_active:
                     # 检查策略网络接收到的命令值（从环境读取）
-                    if "policy" in obs:
-                        policy_cmd_omega = None
-                        if hasattr(env.unwrapped, "command"):
-                            policy_cmd = env.unwrapped.command[0].cpu().numpy()
-                            policy_cmd_omega = policy_cmd[2]
-                        elif hasattr(env.unwrapped, "command_generator") and hasattr(env.unwrapped.command_generator, "command"):
-                            policy_cmd = env.unwrapped.command_generator.command[0].cpu().numpy()
-                            policy_cmd_omega = policy_cmd[2]
-                        if policy_cmd_omega is not None:
-                            print(f"[调试] 策略输入角速度命令: {policy_cmd_omega:.3f} rad/s")
+                    # DirectRLEnv (wheel_legged) returns a Tensor obs, while the
+                    # SCUT manager env can return a dict.  Do not test
+                    # ``"policy" in obs`` here: Tensor.__contains__ rejects str.
+                    policy_cmd_omega = None
+                    if hasattr(env.unwrapped, "command"):
+                        policy_cmd = env.unwrapped.command[0].cpu().numpy()
+                        policy_cmd_omega = policy_cmd[2]
+                    elif hasattr(env.unwrapped, "command_generator") and hasattr(env.unwrapped.command_generator, "command"):
+                        policy_cmd = env.unwrapped.command_generator.command[0].cpu().numpy()
+                        policy_cmd_omega = policy_cmd[2]
+                    if policy_cmd_omega is not None:
+                        print(f"[调试] 策略输入角速度命令: {policy_cmd_omega:.3f} rad/s")
                     
                     action_np = actions[0].cpu().numpy()
                     # 检查轮子动作（通常是动作的后几个维度）
