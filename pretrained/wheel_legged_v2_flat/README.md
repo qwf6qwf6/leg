@@ -120,6 +120,8 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y \
   `actual_vx_mps/actual_wz_radps`；
 - 关闭回放窗口时会生成同名 `.png`：左边是 XY 实际轨迹（起点、终点和
   reset 点），右边是 base 实际高度-时间曲线；
+- 带窗口手动回放时，Isaac Sim 视口地面还会**实时画出实际轨迹**：青色球点
+  是轨迹点，橙色球是起点；无需等关闭窗口即可看到路径增长（headless 不显示）；
 - 键盘手动回放默认开启轨迹记录；加 `--no_trajectory` 可关闭。非键盘回放
   可以用 `--record_trajectory` 显式开启，`--trajectory_output <csv路径>`
   指定输出文件。

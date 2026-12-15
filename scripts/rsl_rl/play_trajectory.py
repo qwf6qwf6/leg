@@ -12,6 +12,8 @@ import csv
 import math
 import os
 
+import numpy as np
+
 
 FIELDS = [
     "step",
@@ -269,3 +271,120 @@ class PlayTrajectoryRecorder:
         )
         if png_path:
             print(f"[INFO] 轨迹图已保存: {png_path}")
+
+
+class PlayTrajectoryTrail:
+    """Draw the actual base XY path as a persistent dot trail in the viewport.
+
+    The trail is implemented with Isaac Lab ``VisualizationMarkers`` (a
+    PointInstancer), so it works together with the normal viewport camera and
+    does not require an extra window.
+    """
+
+    def __init__(
+        self,
+        env,
+        min_distance: float = 0.025,
+        max_points: int = 3000,
+        floor_z: float = 0.02,
+        update_interval: int = 3,
+    ):
+        self._env = env.unwrapped
+        self._min_distance = float(min_distance)
+        self._max_points = int(max_points)
+        self._floor_z = float(floor_z)
+        self._update_interval = max(int(update_interval), 1)
+        self._points: list[tuple[float, float, float]] = []
+        self._last_xy: tuple[float, float] | None = None
+        self._last_render_step: int | None = None
+        self._marker = None
+
+        try:
+            import isaaclab.sim as sim_utils
+            from isaaclab.markers import VisualizationMarkers, VisualizationMarkersCfg
+
+            cfg = VisualizationMarkersCfg(
+                prim_path="/Visuals/play_trajectory_trail",
+                markers={
+                    "trail": sim_utils.SphereCfg(
+                        radius=0.02,
+                        visual_material=sim_utils.PreviewSurfaceCfg(
+                            diffuse_color=(0.05, 0.65, 1.0),
+                            emissive_color=(0.0, 0.12, 0.22),
+                            metallic=0.0,
+                            roughness=0.25,
+                        ),
+                    ),
+                    "start": sim_utils.SphereCfg(
+                        radius=0.045,
+                        visual_material=sim_utils.PreviewSurfaceCfg(
+                            diffuse_color=(1.0, 0.45, 0.0),
+                            emissive_color=(0.30, 0.08, 0.0),
+                            metallic=0.0,
+                            roughness=0.3,
+                        ),
+                    ),
+                },
+            )
+            self._marker = VisualizationMarkers(cfg)
+        except Exception as exc:
+            print(f"[WARNING] 实时轨迹显示不可用: {exc}")
+            self._marker = None
+
+    @property
+    def ready(self) -> bool:
+        return self._marker is not None
+
+    def _robot_xy(self) -> tuple[float, float] | None:
+        robot = getattr(self._env, "robot", None)
+        data = getattr(robot, "data", None)
+        if data is None:
+            return None
+        try:
+            return float(data.root_pos_w[0, 0].item()), float(data.root_pos_w[0, 1].item())
+        except (AttributeError, IndexError, TypeError):
+            return None
+
+    def _render(self) -> None:
+        if self._marker is None or not self._points:
+            return
+        pts = np.asarray(self._points, dtype=np.float32)
+        orientations = np.zeros((pts.shape[0], 4), dtype=np.float32)
+        orientations[:, 0] = 1.0
+        scales = np.ones((pts.shape[0], 3), dtype=np.float32)
+        marker_indices = np.zeros(pts.shape[0], dtype=np.int32)
+        marker_indices[0] = 1  # the first point is the orange start marker
+        self._marker.visualize(
+            translations=pts,
+            orientations=orientations,
+            scales=scales,
+            marker_indices=marker_indices,
+        )
+
+    def update(self, step: int, force: bool = False) -> None:
+        """Append the current base position if it moved enough and redraw."""
+        if self._marker is None:
+            return
+        xy = self._robot_xy()
+        if xy is None:
+            return
+        x, y = xy
+        new_point = False
+        if self._last_xy is None:
+            new_point = True
+        elif math.hypot(x - self._last_xy[0], y - self._last_xy[1]) >= self._min_distance:
+            new_point = True
+        if new_point:
+            self._points.append((x, y, self._floor_z))
+            self._last_xy = (x, y)
+            if len(self._points) > self._max_points:
+                self._points = self._points[::2]
+
+        due = (
+            self._last_render_step is None
+            or force
+            or (new_point and step - self._last_render_step >= self._update_interval)
+        )
+        if due:
+            self._render()
+            self._last_render_step = step

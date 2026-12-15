@@ -126,7 +126,7 @@ import sys
 # 添加当前目录到路径，以便导入同目录下的模块
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from keyboard_controller import Se3KeyboardMobile, Se3KeyboardMobileCfg
-from play_trajectory import PlayTrajectoryRecorder
+from play_trajectory import PlayTrajectoryRecorder, PlayTrajectoryTrail
 
 try:
     PLOT_AVAILABLE = True
@@ -646,6 +646,7 @@ def main():
 
     # --------------------------------------------------------------- trajectory
     trajectory_recorder = None
+    trajectory_trail = None
     env_profile = getattr(env.unwrapped, "profile", None)
     auto_trajectory = (
         bool(args_cli.keyboard)
@@ -682,9 +683,16 @@ def main():
             trajectory_recorder.record(0, initial=True)
             print(f"[INFO] 实际运动轨迹记录已启用: {trajectory_path}")
             print("[INFO] 关闭回放时会生成同名 .png 俯视/高度图")
+            if not getattr(args_cli, "headless", False):
+                # 视口内实时轨迹：青色球点表示实际 path，橙色球为起点。
+                trajectory_trail = PlayTrajectoryTrail(env)
+                if trajectory_trail.ready:
+                    trajectory_trail.update(0, force=True)
+                    print("[INFO] 实时轨迹显示已启用: 视口内青色球点，橙色球为起点")
         except Exception as exc:
             print(f"[WARNING] 实际运动轨迹记录初始化失败: {exc}")
             trajectory_recorder = None
+            trajectory_trail = None
 
     # simulate environment
     play_step = 0
@@ -818,6 +826,8 @@ def main():
             play_step += 1
             if trajectory_recorder is not None:
                 trajectory_recorder.record(play_step)
+            if trajectory_trail is not None:
+                trajectory_trail.update(play_step)
 
             if args_cli.slip_debug:
                 slip_info = compute_wheel_slip_diagnostics(

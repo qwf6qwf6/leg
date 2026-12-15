@@ -212,7 +212,8 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 命令会按清单的训练范围限幅，并在 reset 时保留手动指令。完整按键说明和
 启动命令见 `pretrained/wheel_legged_v2_flat/README.md`。手动回放还会自动
 记录实际 base 轨迹（`logs/play_trajectories/wheel_legged_v2_<时间戳>.csv`，
-关窗时生成同名 XY/高度图）；其他回放可用 `--record_trajectory` 显式开启。
+关窗时生成同名 XY/高度图）；带窗口时视口地面实时显示青色轨迹球点与橙色
+起点。其他回放可用 `--record_trajectory` 显式开启。
 
 ## 4. 训练、续训与回放
 
