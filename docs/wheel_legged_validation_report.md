@@ -162,8 +162,9 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 ### 5.5 最终交付与验证
 
 - 最终权重、配置、评测数据与说明放在 `pretrained/wheel_legged_v2_flat/`：
-  `model_6000.pt`、`params/env.yaml`、`params/agent.yaml`、
-  `eval_metrics.json`、`README.md`。
+  `model_8000.pt`（当前最终，见 5.8）、`model_6000.pt`（细调前基线）、
+  `params/env.yaml`、`params/agent.yaml`、`eval_metrics.json`、
+  `eval_metrics_model_6000_baseline.json`、`README.md`。
 - 评测后检查：`check_checkpoint.py` 对 V2 最终权重 PASS；headless
   `play_compat.py` 加载 V2 最终权重并打印 `Playback finished: steps=50`；
   华南虎 26k 权重 headless Play 同样 rc=0；V1 `isaac_env_smoke`（8 环境、
@@ -172,6 +173,9 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 - V2 的最终训练/评测保持了 V1 目录、V1 的 25 维接口和华南虎 V14 基线可
   切换；V1 的 300 轮权重仍在 `pretrained/wheel_legged_v1_flat/`，但只作为
   V1 链路验证和对照，不是速度跟踪控制器。
+
+> 5.8 的站立/移动细调完成后，当前最终权重为 `model_8000.pt`；
+> `model_6000.pt` 保留为细调前的对照基线。
 
 ### 5.6 手动键盘回放
 
@@ -215,16 +219,73 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   查询）；该提示每个客户端公网 IP 约 7 天出现一次。链接和 token 是临时的，
   关闭回放后失效。
 
+### 5.8 站立/移动细调（model_8000）
+
+- 现象：`model_6000` 已能响应前进/后退/转向，但零指令仍持续漂移。2026-12-16
+  用参考华南虎 V14 flat 的策略从 `model_6000.pt` 续训 2000 轮（最终
+  iteration 8000），目标是在保持移动响应的同时显著改善零指令原地站立。
+- 训练策略（仅 V2 训练任务，Play 与 V1 不变）：
+  - 华南虎参考：`rel_standing_envs≈0.1`、指令 5–15 s 重采样、零指令附近
+    `stand_still_lin_vel` 惩罚，以及 exp + 平方速度跟踪惩罚。
+  - 本次 `WheelLeggedFlatFineTuneEnvCfg`：站立指令比例 **0.2**（每次把
+    `vx`、`wz` 同置零，高度仍随机）、训练期 **5–15 s** 随机重采样、站立
+    线性惩罚 `-1.0*(|vx|+|vy|)`（`|cmd_vx|<0.1`）、站立偏航惩罚
+    `-0.5*|wz|`（`|cmd_wz|<0.1`）、平方跟踪惩罚
+    `-1.0*(vx-cmd_vx)^2` / `-1.0*(wz-cmd_wz)^2`，叠加原有 exp 跟踪。
+  - 训练任务 `Robotics-WheelLegged-V2-Flat-v0` 现在使用该配置；
+    `-Flat-Play-v0` 仍用全幅固定命令配置。改动只在奖励和指令采样，
+    观测、动作、网络和模型指纹不变；PPO 继续使用 `--resume_training` 的
+    优化器/迭代计数。
+- 训练运行：1024 环境、headless、seed 101，从 `model_6000.pt` 用
+  `--resume_training --max_iterations 2000 --save_interval 100` 续训；
+  run `logs/rsl_rl/wheel_legged_flat/2026-12-16_02-46-15_v2_stand_move_ft/`，
+  最终 `model_8000.pt`。末轮平均总奖励 **3514.15**、平均回合长度
+  **989.88 / 999**，训练耗时约 2090 s，总 timesteps 49,152,000；日志：
+  `isaac51/train_wheel_legged_v2_stand_ft.log`。新奖励项使该奖励数值不能与
+  细调前的 3578.50 直接横比。
+- 评测方法修正与结果：`eval_policy_metrics.py` 现在把零指令阶段的 1000 步
+  （20 s）XY 净漂移、最大位移、路径长度和平均 |vx|/|vy|/|wz| 单独输出，
+  并在评测期间临时延长 episode 长度，避免 20 s 超时重置干扰“静止”数据；
+  物理摔倒与超时分别计数。16 环境、高度指令 0.22 m、1000 步零指令 +
+  400 步固定指令，两个权重均为 0 物理摔倒、0 超时。
+
+| 指标（1000 步/20 s 零指令） | model_6000 基线 | model_8000 | 变化 |
+| --- | ---: | ---: | ---: |
+| 平均 \|vx\| | 0.0317 | 0.0093 | -70.7% |
+| 平均 \|vy\| | 0.0196 | 0.0087 | -55.8% |
+| 平均 \|wz\| | 0.1094 | 0.0671 | -38.7% |
+| XY 净漂移均值 (m) | 0.484 | 0.122 | -74.8% |
+| XY 净漂移最大 (m) | 0.540 | 0.138 | -74.4% |
+| 路径长度均值 (m) | 0.826 | 0.230 | -72.2% |
+| 物理摔倒 | 0 | 0 | — |
+
+- 移动阶段（8 场景平均绝对误差，使用同一 1000+400 步协议重跑）：
+  `model_6000` 为 `|vx_err|=0.369`、`|wz_err|=0.359`；`model_8000` 为
+  `|vx_err|=0.378`、`|wz_err|=0.299`（`|wz|` 下降 16.5%，`|vx|` 略高
+  2.5%）。前进/后退实测仍偏保守（指令 0.6–0.8 m/s 时约 0.09–0.14 m/s），
+  但方向仍正确且 8 个场景全部 0 摔倒。
+- 结论：`model_8000` 已同时具备原地站立和移动响应：20 s 零指令净漂移
+  从 0.48 m 降到 0.12 m，移动时的转向跟踪改善、前进能力基本保持；但
+  0.12 m/20 s 的残余慢漂移和偏保守的前进速度仍未完全收敛，后续可继续
+  增加站立训练/调整奖励。最终归档在同一模型的 `model_8000.pt` 与
+  `eval_metrics.json`；基线为 `model_6000.pt` 与
+  `eval_metrics_model_6000_baseline.json`。
+- 归档验证：`check_checkpoint.py` 对 `model_8000.pt` 与 `model_6000.pt`
+  均 PASS；checkpoint guard 正/反/缺元数据/旧版 SCUT 单元测试 PASS；
+  headless `play_compat.py --max_steps 50` 加载 `model_8000.pt` 返回 rc=0
+  并打印 `Playback finished: steps=50`。
+
 ## 6. 未完成/明确限制
 
 - V1 300 次是链路验证短训；V1 继续训练到 6299 仍无法跟踪，根因是气弹簧
-  未建模。V2 训练到 6000 后能响应指令，但只达到部分速度跟踪，不是完全
-  收敛；
+  未建模。V2 训练到 6000 后能响应指令，但只达到部分速度跟踪；细调
+  `model_8000` 后零指令 20 s 净漂移降到 0.122 m、0 摔倒，移动阶段仍能
+  前进/后退/转向，但残余慢漂移和偏保守的前进速度仍未完全收敛；
 - V2 目前使用固件中的 350 N/腿常力近似，尚未按线性曲线/实车标定；关节
   限位和弹簧行程仍是交付占位值；
 - `R_shank`/`R_short1` 等 CAD 惯量/质心异常仍是已知警告；
 - 新模型没有 ONNX 导出、没有 MuJoCo 主动驱动/策略 sim2sim；
 - V2 训练经历 Harness 会话重启，最终结果是从 2500/3000/4000 等最近
-  checkpoint 续跑得到的；保存间隔曾临时改为 100 轮，不是一次无中断的
-  6000 轮单次运行；
+  checkpoint 续跑得到的；细调阶段从 `model_6000` 续训 2000 轮，保存间隔
+  为 100 轮，不是一次无中断的长训；
 - v1 在验证后不应原地修改；改版请用 `new_model_version.py` 新建版本。

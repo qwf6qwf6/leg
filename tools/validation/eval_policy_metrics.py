@@ -3,7 +3,10 @@
 
 Mirrors the SCUT evaluation idea: settle with zero command, then hold fixed
 forward/backward/turn commands and report tracking, base height, tilt and
-falls.  No GUI window is opened.
+falls.  The zero-command phase additionally reports XY drift and mean base
+velocity magnitudes; the episode length is temporarily extended so the
+stand and command phases are not split by an episode timeout reset.  No GUI
+window is opened.
 
 Example:
 
@@ -87,6 +90,13 @@ def main() -> int:
 
     env_cfg = load_cfg_from_registry(task, "env_cfg_entry_point")
     env_cfg.scene.num_envs = num_envs
+    # Keep both the stand and command phases inside one episode so the
+    # evaluator measures behavior, not an episode timeout reset.
+    eval_seconds = (
+        int(args_cli.stand_steps) + int(args_cli.command_steps)
+    ) * float(env_cfg.sim.dt) * int(env_cfg.decimation)
+    if float(env_cfg.episode_length_s) < eval_seconds + 1.0:
+        env_cfg.episode_length_s = eval_seconds + 5.0
     if hasattr(env_cfg, "seed"):
         env_cfg.seed = args_cli.seed
     env_cfg.sim.device = device
@@ -137,6 +147,19 @@ def main() -> int:
         pitch = torch.asin(torch.clamp(2 * (w * y - z * x), -1.0, 1.0))
         return roll, pitch
 
+    def _relative_xy() -> torch.Tensor:
+        pos = raw.robot.data.root_pos_w[:, :2] - raw.scene.env_origins[:, :2]
+        return pos.detach().cpu().clone()
+
+    def _base_velocities() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        root_lin = raw.robot.data.root_lin_vel_b
+        root_ang = raw.robot.data.root_ang_vel_b
+        return (
+            root_lin[:, 0].detach().cpu().clone(),
+            root_lin[:, 1].detach().cpu().clone(),
+            root_ang[:, 2].detach().cpu().clone(),
+        )
+
     def _current_metrics() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         root_lin = raw.robot.data.root_lin_vel_b
         root_ang = raw.robot.data.root_ang_vel_b
@@ -152,11 +175,23 @@ def main() -> int:
 
     obs, _ = env_wrapped.reset()
     stand_falls = 0
+    stand_time_outs = 0
+    stand_start_xy = _relative_xy()
+    stand_xy: list[torch.Tensor] = []
+    stand_vx: list[torch.Tensor] = []
+    stand_vy: list[torch.Tensor] = []
+    stand_wz: list[torch.Tensor] = []
     with torch.no_grad():
         for _ in range(args_cli.stand_steps):
             actions = policy(obs)
             obs, _, dones, _ = env_wrapped.step(actions)
-            stand_falls += int(dones.sum().item())
+            stand_falls += int(raw.reset_terminated.sum().item())
+            stand_time_outs += int(raw.reset_time_outs.sum().item())
+            stand_xy.append(_relative_xy())
+            vx, vy, wz = _base_velocities()
+            stand_vx.append(vx)
+            stand_vy.append(vy)
+            stand_wz.append(wz)
 
         raw._eval_vx = scenario_vx.clone()
         raw._eval_wz = scenario_wz.clone()
@@ -168,12 +203,14 @@ def main() -> int:
 
         records = {key: [] for key in ("vx", "wz", "height", "tilt", "done", "err_vx", "err_wz")}
         command_falls = 0
+        command_time_outs = 0
         for _ in range(args_cli.command_steps):
             actions = policy(obs)
             obs, _, dones, _ = env_wrapped.step(actions)
             vx, wz, tilt, height = _current_metrics()
             done = dones.detach().cpu().bool()
-            command_falls += int(done.sum().item())
+            command_falls += int(raw.reset_terminated.sum().item())
+            command_time_outs += int(raw.reset_time_outs.sum().item())
             records["vx"].append(vx)
             records["wz"].append(wz)
             records["height"].append(height)
@@ -184,6 +221,33 @@ def main() -> int:
             if not torch.isfinite(obs).all():
                 raise RuntimeError("non-finite observation during evaluation")
 
+    stand_metrics: dict[str, float | int] = {
+        "steps": int(args_cli.stand_steps),
+        "duration_s": float(args_cli.stand_steps)
+        * float(env_cfg.sim.dt)
+        * int(env_cfg.decimation),
+        "falls": int(stand_falls),
+    }
+    if stand_xy:
+        start_xy = stand_start_xy
+        xy = torch.stack(stand_xy)  # [steps, envs, 2]
+        net_xy = torch.linalg.vector_norm(xy[-1] - start_xy, dim=-1)
+        displacement = torch.linalg.vector_norm(xy - start_xy.unsqueeze(0), dim=-1)
+        path = torch.linalg.vector_norm(xy[0] - start_xy, dim=-1)
+        if len(stand_xy) > 1:
+            path = path + torch.linalg.vector_norm(xy[1:] - xy[:-1], dim=-1).sum(dim=0)
+        stand_metrics.update(
+            {
+                "mean_abs_vx": float(torch.stack(stand_vx).abs().mean().item()),
+                "mean_abs_vy": float(torch.stack(stand_vy).abs().mean().item()),
+                "mean_abs_wz": float(torch.stack(stand_wz).abs().mean().item()),
+                "net_xy_mean": float(net_xy.mean().item()),
+                "net_xy_max": float(net_xy.max().item()),
+                "max_xy_displacement_mean": float(displacement.max(dim=0).values.mean().item()),
+                "path_length_mean": float(path.mean().item()),
+            }
+        )
+
     stacked = {key: torch.stack(value) for key, value in records.items()}
     alive = ~stacked["done"]
 
@@ -192,8 +256,21 @@ def main() -> int:
     print(f"[eval] fingerprint={profile.fingerprint} num_envs={num_envs} per_scenario={per}")
     print(
         f"[eval] stand_steps={args_cli.stand_steps} stand_falls={stand_falls} "
-        f"command_steps={args_cli.command_steps} command_falls={command_falls}"
+        f"stand_time_outs={stand_time_outs} "
+        f"command_steps={args_cli.command_steps} command_falls={command_falls} "
+        f"command_time_outs={command_time_outs}"
     )
+    if stand_metrics.get("steps", 0):
+        print(
+            f"[eval] stand: duration_s={stand_metrics['duration_s']:.2f} "
+            f"mean|vx|={stand_metrics.get('mean_abs_vx', float('nan')):.4f} "
+            f"mean|vy|={stand_metrics.get('mean_abs_vy', float('nan')):.4f} "
+            f"mean|wz|={stand_metrics.get('mean_abs_wz', float('nan')):.4f} "
+            f"net_xy_mean={stand_metrics.get('net_xy_mean', float('nan')):.4f} "
+            f"net_xy_max={stand_metrics.get('net_xy_max', float('nan')):.4f} "
+            f"max_xy_disp_mean={stand_metrics.get('max_xy_displacement_mean', float('nan')):.4f} "
+            f"path_mean={stand_metrics.get('path_length_mean', float('nan')):.4f}"
+        )
     print(
         f"{'scenario':<16} {'vx_cmd':>7} {'wz_cmd':>7} {'vx_mean':>8} "
         f"{'|vx_err|':>9} {'wz_mean':>8} {'|wz_err|':>9} {'height':>8} "
@@ -250,8 +327,11 @@ def main() -> int:
                     "per_scenario": per,
                     "stand_steps": args_cli.stand_steps,
                     "stand_falls": stand_falls,
+                    "stand_time_outs": stand_time_outs,
+                    "stand": stand_metrics,
                     "command_steps": args_cli.command_steps,
                     "command_falls": command_falls,
+                    "command_time_outs": command_time_outs,
                     "scenarios": rows,
                 },
                 indent=2,

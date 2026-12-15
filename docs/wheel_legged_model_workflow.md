@@ -187,7 +187,7 @@ guard 会根据指纹拒绝跨版本加载。
 env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   scripts/rsl_rl/play_compat.py \
   --task Robotics-WheelLegged-V2-Flat-Play-v0 --num_envs 1 --headless \
-  --max_steps 100 --checkpoint pretrained/wheel_legged_v2_flat/model_6000.pt
+  --max_steps 100 --checkpoint pretrained/wheel_legged_v2_flat/model_8000.pt
 
 # 自研轮腿 V1（无气弹簧旧版权重，只作对照）
 env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
@@ -244,6 +244,20 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   scripts/rsl_rl/train_compat.py \
   --task Robotics-WheelLegged-V2-Flat-v0 --num_envs 1024 --headless \
   --seed 101 --max_iterations 6000
+```
+
+V2 的训练任务当前使用 `WheelLeggedFlatFineTuneEnvCfg`（参考华南虎的站立
+指令采样、5–15 s 重采样、零指令静止惩罚与平方速度跟踪奖励），而
+`Robotics-WheelLegged-V2-Flat-Play-v0` 仍使用 `WheelLeggedFlatPlayEnvCfg`；
+V1 的训练任务保持原 `WheelLeggedFlatEnvCfg`。这只影响训练时的指令与奖励，
+不改变观测、动作或模型指纹。站立/移动细调用例：
+
+```bash
+env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
+  scripts/rsl_rl/train_compat.py \
+  --task Robotics-WheelLegged-V2-Flat-v0 --num_envs 1024 --headless \
+  --seed 101 --checkpoint pretrained/wheel_legged_v2_flat/model_6000.pt \
+  --resume_training --max_iterations 2000 --save_interval 100
 ```
 
 默认每 500 轮保存一次；如果会话/机器不稳定，可加
@@ -313,7 +327,7 @@ V2 只需换任务名和权重路径；V1/V2 指纹不同，权重会互相拒�
 ```bash
 "$PY" tools/modeling/check_checkpoint.py \
   --task Robotics-WheelLegged-V2-Flat-Play-v0 \
-  --checkpoint pretrained/wheel_legged_v2_flat/model_6000.pt
+  --checkpoint pretrained/wheel_legged_v2_flat/model_8000.pt
 ```
 
 把 `model_299.pt` 和 `params/` 分开复制会触发“找不到 env.yaml”的拒绝；

@@ -157,6 +157,7 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         )
         self.height_cmd = self.cmd_height
         self._manual_commands = False
+        self._command_resample_timer = torch.zeros(n, device=self.device)
         self.cmd_scale = float(self.profile.commands.scale_init)
         if self.cfg.command_scale_override is not None:
             self.cmd_scale = float(self.cfg.command_scale_override)
@@ -182,6 +183,13 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         light_cfg.func("/World/Light", light_cfg)
 
     # --------------------------------------------------------------- commands
+    def _periodic_command_resampling_enabled(self) -> bool:
+        return (
+            not self._manual_commands
+            and self.cfg.command_scale_override is None
+            and self.cfg.command_resample_time_range is not None
+        )
+
     def _resample_commands(self, env_ids: torch.Tensor) -> None:
         if len(env_ids) == 0:
             return
@@ -214,6 +222,20 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         self.cmd_wz[env_ids] = sample_uniform(wz_lo * scale, wz_hi * scale, (n,), self.device)
         h_lo, h_hi = self.profile.commands.height_range
         self.cmd_height[env_ids] = sample_uniform(h_lo, h_hi, (n,), self.device)
+        if self.cfg.standing_fraction > 0.0:
+            standing = torch.rand(n, device=self.device) < float(self.cfg.standing_fraction)
+            self.cmd_vx[env_ids] = torch.where(
+                standing, torch.zeros_like(self.cmd_vx[env_ids]), self.cmd_vx[env_ids]
+            )
+            self.cmd_wz[env_ids] = torch.where(
+                standing, torch.zeros_like(self.cmd_wz[env_ids]), self.cmd_wz[env_ids]
+            )
+        if self._periodic_command_resampling_enabled():
+            time_lo, time_hi = self.cfg.command_resample_time_range
+            self._command_resample_timer[env_ids] = torch.clamp(
+                sample_uniform(float(time_lo), float(time_hi), (n,), self.device),
+                min=0.1,
+            )
 
     def _clamp_manual_commands(self) -> None:
         """Keep operator commands inside the policy's trained command ranges."""
@@ -266,6 +288,12 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         self.actions.copy_(torch.clamp(actions, -1.0, 1.0))
         if self._manual_commands:
             self._clamp_manual_commands()
+        elif self._periodic_command_resampling_enabled():
+            control_dt = float(self.cfg.sim.dt) * float(self.cfg.decimation)
+            self._command_resample_timer -= control_dt
+            due = torch.nonzero(self._command_resample_timer <= 0.0, as_tuple=False).flatten()
+            if due.numel() > 0:
+                self._resample_commands(due)
 
     def _apply_action(self) -> None:
         hip_actions = self.actions[:, : len(self.hip_ids)]
@@ -333,12 +361,25 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         root_quat = self.robot.data.root_quat_w
         roll, pitch = _euler_from_quat(root_quat)
         vx = self.robot.data.root_lin_vel_b[:, 0]
+        vy = self.robot.data.root_lin_vel_b[:, 1]
         wz = self.robot.data.root_ang_vel_b[:, 2]
         base_h = self.robot.data.root_pos_w[:, 2] - self.scene.env_origins[:, 2]
 
         reward = self.cfg.rew_alive * torch.ones(self.num_envs, device=self.device)
         reward = reward + self.cfg.rew_track_vx * torch.exp(-2.0 * (vx - self.cmd_vx) ** 2)
         reward = reward + self.cfg.rew_track_wz * torch.exp(-2.0 * (wz - self.cmd_wz) ** 2)
+        reward = reward + self.cfg.rew_track_vx_square * (vx - self.cmd_vx) ** 2
+        reward = reward + self.cfg.rew_track_wz_square * (wz - self.cmd_wz) ** 2
+        stand_lin_mask = (
+            torch.abs(self.cmd_vx) < float(self.cfg.standstill_command_threshold)
+        ).to(torch.float)
+        stand_wz_mask = (
+            torch.abs(self.cmd_wz) < float(self.cfg.standstill_command_threshold)
+        ).to(torch.float)
+        reward = reward + self.cfg.rew_stand_lin * (
+            torch.abs(vx) + torch.abs(vy)
+        ) * stand_lin_mask
+        reward = reward + self.cfg.rew_stand_wz * torch.abs(wz) * stand_wz_mask
         reward = reward + self.cfg.rew_upright * torch.exp(
             -self.cfg.upright_scale * (roll**2 + pitch**2)
         )

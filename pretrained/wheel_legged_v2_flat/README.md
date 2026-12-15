@@ -1,6 +1,6 @@
 # wheel_legged_v2_flat — 气弹簧版训练权重
 
-这是自研轮腿 **V2**（`wheel_legged_v2`）的最终训练权重。V2 在 V1 相同的
+这是自研轮腿 **V2**（`wheel_legged_v2`）的当前最终训练权重。V2 在 V1 相同的
 URDF/USD 几何和惯量上，增加了按新车固件 `vmc.c` 的 350 N/腿气弹簧支撑，
 并在 25 维观测之后追加 base 线速度和实际高度，共 29 维观测。
 
@@ -8,9 +8,10 @@ URDF/USD 几何和惯量上，增加了按新车固件 `vmc.c` 的 350 N/腿气�
 
 | 项目 | 值 |
 | --- | --- |
-| 权重 | `model_6000.pt`（训练到 iteration 6000） |
+| 当前权重 | `model_8000.pt`（从 iteration 6000 续训 2000 轮） |
+| 基线权重 | `model_6000.pt`（细调前的最终权重，保留作对照） |
 | 训练配置 | `params/env.yaml`、`params/agent.yaml` |
-| 评测数据 | `eval_metrics.json`（无头固定指令评测） |
+| 评测数据 | `eval_metrics.json`（model_8000）、`eval_metrics_model_6000_baseline.json`（model_6000） |
 | profile | `wheel_legged_v2` |
 | 模型指纹 | `e7145793d2620c7b766f120c159c58f925040789df2eb9aa6790e77636b9eb16` |
 | 训练任务 | `Robotics-WheelLegged-V2-Flat-v0` |
@@ -25,61 +26,99 @@ URDF/USD 几何和惯量上，增加了按新车固件 `vmc.c` 的 350 N/腿气�
 
 ## 训练概况
 
-- 1024 并行环境，`headless`，`seed=101`，无界面训练；最终迭代 **6000**。
+- 初始阶段：1024 并行环境、`headless`、`seed=101`，从零训练到 iteration
+  **6000**；该阶段权重 `model_6000.pt` 保留为下方细调的基线。
 - 使用从零开始的 V2 训练（V1 没有气弹簧，V1 的 25 维权重不能直接用于 V2）。
 - 指令课程按 48000 个环境步从 0.3 线性升至满幅，约在 iteration 2000 达到
-  满幅；最终训练阶段在满幅指令下运行。
-- 训练过程受到本机会话重启影响，分多次从最近的 checkpoint 续跑；最终阶段
-  从 `model_4000.pt` 续跑到 6000，并将保存间隔临时改为每 100 轮，避免
-  再次中断时损失过多迭代。续训使用 `set_training_progress` 锚定课程进度，
-  不会把指令课程重置回 `scale_init`。
-- 最终阶段（iteration 4001–6000）的末轮统计：平均总奖励 **3578.50**，
-  平均回合长度 **999.00 / 999**，总 timesteps 49,152,000。
-- 最终训练 run：`logs/rsl_rl/wheel_legged_flat/2026-12-16_00-49-31/`；
-  日志：`isaac51/train_wheel_legged_v2_resume4.log`。
+  满幅；后续训练在满幅指令下运行。
+- 初始训练过程受到本机会话重启影响，分多次从最近的 checkpoint 续跑；最终
+  阶段从 `model_4000.pt` 续跑到 6000，并将保存间隔临时改为每 100 轮。
+  续训使用 `set_training_progress` 锚定课程进度，不会把指令课程重置回
+  `scale_init`。初始阶段末轮平均总奖励 **3578.50**、平均回合长度
+  **999.00 / 999**。
+- 站立/移动细调：从 `model_6000.pt` 用 `--resume_training` 续训
+  **2000** 轮，最终迭代 **8000**。细调 run：
+  `logs/rsl_rl/wheel_legged_flat/2026-12-16_02-46-15_v2_stand_move_ft/`，
+  最终权重 `model_8000.pt`；末轮平均总奖励 **3514.15**、平均回合长度
+  **989.88 / 999**，总 timesteps 49,152,000。奖励函数在细调时加入了站立
+  与平方误差项，因此该奖励数值与初始阶段不可直接横比。
+- 细调沿用现有 PPO 网络、优化器续训设置、观测和动作布局，只改变训练时的
+  指令采样与奖励；模型指纹保持不变。
 
-## 无头固定指令评测
+## 站立/移动细调策略（参考华南虎）
+
+华南虎 V14 flat 使用约 10% 站立指令采样、5–15 s 指令重采样、零指令附近
+的 `stand_still` 速度惩罚，以及 exp + 平方速度误差跟踪。本次 V2 训练任务
+（仅 V2 训练任务；V1 训练和所有 Play 配置保持原行为）采用 `WheelLeggedFlatFineTuneEnvCfg`：
+
+| 项目 | 本次取值 | 作用 |
+| --- | --- | --- |
+| 站立指令比例 | 0.2 | 每次采样有 20% 环境把 `vx`、`wz` 同时置零（高度仍随机），用于学习原地站立 |
+| 指令重采样 | 5–15 s 随机 | 训练期在 episode 内切换站立/移动指令，覆盖起步和停下 |
+| 站立线性惩罚 | `-1.0 * (|vx|+|vy|)` | 当 `|cmd_vx| < 0.1` 时惩罚残余线速度 |
+| 站立偏航惩罚 | `-0.5 * |wz|` | 当 `|cmd_wz| < 0.1` 时惩罚残余转向 |
+| 平方误差跟踪 | `-1.0 * (vx-cmd_vx)^2`、`-1.0 * (wz-cmd_wz)^2` | 与原有 exp 跟踪叠加，增强零误差附近的跟踪 |
+
+实现位于 `source/agent_tasks/agent_tasks/direct/wheel_legged/env.py` 与
+`env_cfg.py`；任务注册表只为 `wheel_legged_v2` 的训练任务选择该配置，
+`Robotics-WheelLegged-V2-Flat-Play-v0` 仍用全幅指令和固定 episode 命令。
+本次没有改 PPO 学习率、网络或 obs/action 维度。
+
+## 无头站立与固定指令评测
 
 评测工具：`tools/validation/eval_policy_metrics.py`；16 环境（每个场景 2 个），
-先 150 步零指令站稳，再 400 步固定指令；高度指令 0.22 m：
+先 **1000 步（20 s）零指令**，再 400 步固定指令；高度指令 0.22 m。为避免
+20 s 的训练 episode 超时把位置重置，评测期间临时延长 `episode_length_s` 到
+覆盖整个评测；本组结果中物理摔倒和超时均为 0。基线 `model_6000` 与新权重
+`model_8000` 使用同一协议重跑：
 
 ```bash
 env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y \
   "$HOME/桌面/leg/isaac51/venv/bin/python" \
   tools/validation/eval_policy_metrics.py --profile wheel_legged_v2 \
-  --checkpoint pretrained/wheel_legged_v2_flat/model_6000.pt \
-  --num_envs_per_scenario 2 --stand_steps 150 --command_steps 400 \
-  --height-command 0.22 --headless --output /tmp/wl_eval_v2_final.json
+  --checkpoint pretrained/wheel_legged_v2_flat/model_8000.pt \
+  --num_envs_per_scenario 2 --stand_steps 1000 --command_steps 400 \
+  --height-command 0.22 --headless \
+  --output /home/user/桌面/leg/isaac51/eval_v2_model_8000_stand1000_clean.json
 ```
 
-结果：站稳阶段 **0 摔倒**，8 个指令场景均为 **0 摔倒**。
+`model_8000` 的 8 个指令场景（实测单位 m/s、rad/s；均 0 摔倒）：
 
-| 场景 | 指令 vx/wz | 实测 vx | 实测 wz | 高度均值 | 最大倾角 | 摔倒 |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| forward_0.6 | +0.60 / 0.00 | 0.144 | -0.159 | 0.218 | 0.257 | 0 |
-| backward_0.6 | -0.60 / 0.00 | -0.117 | 0.026 | 0.206 | 0.519 | 0 |
-| turn_left_1.0 | 0.00 / +1.00 | 0.021 | 0.507 | 0.217 | 0.239 | 0 |
-| turn_right_1.0 | 0.00 / -1.00 | 0.055 | -0.670 | 0.196 | 0.348 | 0 |
-| forward_turn | +0.60 / +0.80 | 0.064 | 0.501 | 0.217 | 0.243 | 0 |
-| backward_turn | -0.60 / -0.80 | 0.033 | -0.534 | 0.194 | 0.295 | 0 |
-| forward_0.8 | +0.80 / 0.00 | 0.153 | -0.180 | 0.217 | 0.284 | 0 |
-| turn_left_1.2 | 0.00 / +1.20 | 0.033 | 0.534 | 0.217 | 0.235 | 0 |
+| 场景 | 指令 vx/wz | 实测 vx | 实测 wz | 高度均值 | 最大倾角 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| forward_0.6 | +0.60 / 0.00 | +0.097 | -0.076 | 0.218 | 0.243 |
+| backward_0.6 | -0.60 / 0.00 | -0.135 | +0.017 | 0.210 | 0.515 |
+| turn_left_1.0 | 0.00 / +1.00 | -0.065 | +0.509 | 0.216 | 0.250 |
+| turn_right_1.0 | 0.00 / -1.00 | +0.061 | -0.844 | 0.221 | 0.296 |
+| forward_turn | +0.60 / +0.80 | +0.098 | +0.531 | 0.217 | 0.217 |
+| backward_turn | -0.60 / -0.80 | +0.035 | -0.819 | 0.221 | 0.293 |
+| forward_0.8 | +0.80 / 0.00 | +0.128 | -0.101 | 0.219 | 0.257 |
+| turn_left_1.2 | 0.00 / +1.20 | -0.058 | +0.513 | 0.217 | 0.265 |
 
-与 V1 基线的对比（同一 8 场景、同一绝对误差计算方式；V1 高度指令为 0.20 m）：
+20 s 零指令站立阶段对比：
 
-| 权重 | 平均 \|vx 误差\| | 平均 \|wz 误差\| | 站定/指令摔倒 |
+| 权重 | 平均 \|vx\| | 平均 \|vy\| | 平均 \|wz\| | XY 净漂移均值 | XY 净漂移最大 | 路径长度均值 | 物理摔倒 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `model_6000` 基线 | 0.0317 | 0.0196 | 0.1094 | 0.484 | 0.540 | 0.826 | 0 |
+| **`model_8000`** | **0.0093** | **0.0087** | **0.0671** | **0.122** | **0.138** | **0.230** | **0** |
+
+站立阶段相对基线：平均 |vx| 降低 **70.7%**、平均 |wz| 降低 **38.7%**、XY
+净漂移均值降低 **74.8%**、路径长度降低 **72.2%**；仍存在约 0.12 m/20 s
+的慢漂移，不是严格零漂移。
+
+移动指令阶段对比（8 场景平均绝对误差；同协议重跑）：
+
+| 权重 | 平均 \|vx 误差\| | 平均 \|wz 误差\| | 站定/指令物理摔倒 |
 | --- | ---: | ---: | ---: |
-| V1 300 轮短训 | 0.401 | 0.603 | 0 / 0 |
-| V1 300→6299 长训 | 0.403 | 0.594 | 0 / 0 |
-| V2 中途（iteration 2500，1 环境/200 步） | 0.409 | 0.383 | 0 / 0 |
-| **V2 最终（iteration 6000）** | **0.374** | **0.359** | **0 / 0** |
+| `model_6000` 基线 | 0.369 | 0.359 | 0 / 0 |
+| **`model_8000`** | **0.378** | **0.299** | **0 / 0** |
 
-结论：V2 从“能站稳但几乎不移动”变为在所有测试指令下都产生**方向正确的
-速度/转向响应**；转向跟踪提升明显（平均角速度误差约 0.36 rad/s），前进/后退
-也产生了正向运动。但前进/后退速度只达到指令的约 20–24%（例如指令 0.6 m/s
-时实测约 0.14 m/s），转向约 50–67%，**仍不是充分收敛的完美跟踪器**。
-这版权重适合作为可切换的气弹簧基线策略；后续可继续调奖励权重、延长训练
-并做 sim2sim 验证。
+结论：细调后策略在零指令时明显更静（20 s 净漂移约 0.12 m），同时仍能
+前进、后退和转向；转向误差下降约 16.5%，前进速度误差基本不变（略高
+2.5%）。前进/后退速度仍只达到指令的约 16–20%（例如指令 0.6 m/s 时实测
+约 0.10 m/s），**不是充分收敛的完美跟踪器**，但已同时具备“站立”和“移动”
+两种行为。V1 的历史 150 步协议数据见验证报告 5.4；本次 `model_6000`/`model_8000`
+对比均按上面的 1000+400 步协议重新评测。
 
 ## 回放与防错
 
@@ -89,7 +128,7 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y \
 env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y \
   "$HOME/桌面/leg/isaac51/venv/bin/python" -u scripts/rsl_rl/play_compat.py \
   --task Robotics-WheelLegged-V2-Flat-Play-v0 --num_envs 1 --headless \
-  --max_steps 50 --checkpoint pretrained/wheel_legged_v2_flat/model_6000.pt
+  --max_steps 50 --checkpoint pretrained/wheel_legged_v2_flat/model_8000.pt
 ```
 
 图形界面手动键盘控制（带窗口，关掉窗口后退出）：
@@ -99,7 +138,7 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y \
   "$HOME/桌面/leg/isaac51/venv/bin/python" -u scripts/rsl_rl/play_compat.py \
   --task Robotics-WheelLegged-V2-Flat-Play-v0 --num_envs 1 --real-time \
   --keyboard --keyboard_episode_length_s 600 \
-  --checkpoint pretrained/wheel_legged_v2_flat/model_6000.pt
+  --checkpoint pretrained/wheel_legged_v2_flat/model_8000.pt
 ```
 
 先点击 Isaac Sim 窗口使其获得键盘焦点，然后：
@@ -135,7 +174,7 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y \
   "$HOME/桌面/leg/isaac51/venv/bin/python" -u scripts/rsl_rl/play_compat.py \
   --task Robotics-WheelLegged-V2-Flat-Play-v0 --num_envs 1 --real-time \
   --remote_control --remote_port 8765 --keyboard_episode_length_s 600 \
-  --checkpoint pretrained/wheel_legged_v2_flat/model_6000.pt
+  --checkpoint pretrained/wheel_legged_v2_flat/model_8000.pt
 ```
 
 启动后日志会打印形如 `http://127.0.0.1:8765/<token>/` 的页面地址。手机要
@@ -156,13 +195,14 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y \
 `http://<电脑局域网IP>:8765/<token>/` 访问，不需要隧道。窗口关闭后该
 临时链接即失效；手机远程模式同样会自动记录 CSV 并在视口画出实时轨迹。
 
-请保持 `model_6000.pt` 与 `params/` 在同一目录下；checkpoint guard 会读取
+请保持 `model_8000.pt`、`model_6000.pt` 与 `params/` 在同一目录下；
+checkpoint guard 会读取
 `params/env.yaml` 的 profile 与模型指纹。单独检查：
 
 ```bash
 /home/user/桌面/leg/isaac51/venv/bin/python tools/modeling/check_checkpoint.py \
   --task Robotics-WheelLegged-V2-Flat-Play-v0 \
-  --checkpoint pretrained/wheel_legged_v2_flat/model_6000.pt
+  --checkpoint pretrained/wheel_legged_v2_flat/model_8000.pt
 ```
 
 ## 已知限制
@@ -172,6 +212,8 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y \
 - `R_shank`/`R_short1` 的 CAD 惯量/质心异常警告仍在；本版训练沿用源数据。
 - 速度跟踪只达到部分效果；前向速度尤其偏保守，实车部署前需要继续
   调奖励、课程和领域随机化。
+- 零指令 20 s 仍有约 0.12 m 的慢漂移（基线约 0.48 m），尚未达到严格
+  原地不动；需要时可继续增加站立训练轮数或加重静止惩罚。
 - 没有 ONNX 导出；Play 的自动导出被当前 2.x 兼容补丁关闭，MuJoCo 也没有
   主动驱动/策略 sim2sim。
 - V1 的 300 轮权重仍在 `pretrained/wheel_legged_v1_flat/`，仅用于 V1 链路和

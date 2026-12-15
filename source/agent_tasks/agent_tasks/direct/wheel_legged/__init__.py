@@ -13,11 +13,20 @@ from agent_world.robots import ProfileError, discover_profiles
 
 from .agents.rsl_rl_ppo_cfg import WheelLeggedFlatPPORunnerCfg
 from .env import get_profile_env_class
-from .env_cfg import WheelLeggedFlatEnvCfg, WheelLeggedFlatPlayEnvCfg
+from .env_cfg import (
+    WheelLeggedFlatEnvCfg,
+    WheelLeggedFlatFineTuneEnvCfg,
+    WheelLeggedFlatPlayEnvCfg,
+)
 
 logger = logging.getLogger(__name__)
 
 REGISTERED_WHEEL_LEGGED_PROFILES: dict[str, str] = {}
+# The current V2 training task uses the SCUT-inspired standing/movement
+# fine-tuning config.  V1 and all Play tasks retain their original setup.
+TRAINING_ENV_CFG_BY_PROFILE: dict[str, str] = {
+    "wheel_legged_v2": "WheelLeggedFlatFineTuneEnvCfg",
+}
 
 
 def _register_profile_tasks() -> None:
@@ -31,12 +40,15 @@ def _register_profile_tasks() -> None:
         entry_point = f"{__name__}.env:{env_cls.__name__}"
         train_task = f"{profile.task_prefix}-Flat-v0"
         play_task = f"{profile.task_prefix}-Flat-Play-v0"
+        train_env_cfg = TRAINING_ENV_CFG_BY_PROFILE.get(
+            profile.profile_id, "WheelLeggedFlatEnvCfg"
+        )
         gym.register(
             id=train_task,
             entry_point=entry_point,
             disable_env_checker=True,
             kwargs={
-                "env_cfg_entry_point": f"{__name__}.env_cfg:WheelLeggedFlatEnvCfg",
+                "env_cfg_entry_point": f"{__name__}.env_cfg:{train_env_cfg}",
                 "rsl_rl_cfg_entry_point": f"{__name__}.agents.rsl_rl_ppo_cfg:WheelLeggedFlatPPORunnerCfg",
             },
         )
@@ -63,6 +75,7 @@ _register_profile_tasks()
 __all__ = [
     "REGISTERED_WHEEL_LEGGED_PROFILES",
     "WheelLeggedFlatEnvCfg",
+    "WheelLeggedFlatFineTuneEnvCfg",
     "WheelLeggedFlatPlayEnvCfg",
     "WheelLeggedFlatPPORunnerCfg",
 ]
