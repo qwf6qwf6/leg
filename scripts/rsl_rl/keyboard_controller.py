@@ -220,7 +220,24 @@ class Se3KeyboardMobile(DeviceBase):
             height_range: [min_height, max_height]
         """
         self._height_range = [float(height_range[0]), float(height_range[1])]
-    
+
+    def set_velocity_command_limits(self, max_vx: float, max_wz: float):
+        """Limit the W/S forward and A/D turning commands.
+
+        The wheel-legged policies are trained inside the manifest's command
+        ranges.  Keyboard teleop should not send out-of-range targets (e.g.
+        2 m/s from the SCUT tuning defaults) to those policies.
+        """
+        self.pos_sensitivity = float(abs(max_vx))
+        self.rot_sensitivity = float(abs(max_wz))
+        self._create_key_bindings()
+        self._velocity_cmd[0] = max(
+            -self.pos_sensitivity, min(self.pos_sensitivity, float(self._velocity_cmd[0]))
+        )
+        self._velocity_cmd[1] = max(
+            -self.rot_sensitivity, min(self.rot_sensitivity, float(self._velocity_cmd[1]))
+        )
+
     def set_env(self, env):
         """Set environment reference for applying commands.
 

@@ -144,13 +144,19 @@ class WheelLeggedFlatEnv(DirectRLEnv):
                 device=self.device,
             )
 
-        self.cmd_vx = torch.zeros(n, device=self.device)
-        self.cmd_wz = torch.zeros(n, device=self.device)
+        # Shared [vx, vy, wz] storage.  The SCUT keyboard controller writes
+        # ``env.command[...]`` in Direct mode, while the native curriculum writes
+        # the same values through the views below.  ``height_cmd`` is its alias.
+        self.command = torch.zeros(n, 3, device=self.device)
+        self.cmd_vx = self.command[:, 0]
+        self.cmd_wz = self.command[:, 2]
         self.cmd_height = torch.full(
             (n,),
             float(self.profile.initial_base_height),
             device=self.device,
         )
+        self.height_cmd = self.cmd_height
+        self._manual_commands = False
         self.cmd_scale = float(self.profile.commands.scale_init)
         if self.cfg.command_scale_override is not None:
             self.cmd_scale = float(self.cfg.command_scale_override)
@@ -179,6 +185,10 @@ class WheelLeggedFlatEnv(DirectRLEnv):
     def _resample_commands(self, env_ids: torch.Tensor) -> None:
         if len(env_ids) == 0:
             return
+        if self._manual_commands:
+            self.cmd_scale = 1.0
+            self._clamp_manual_commands()
+            return
         n = len(env_ids)
         if self.cfg.command_scale_override is not None:
             scale = float(self.cfg.command_scale_override)
@@ -204,6 +214,26 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         self.cmd_wz[env_ids] = sample_uniform(wz_lo * scale, wz_hi * scale, (n,), self.device)
         h_lo, h_hi = self.profile.commands.height_range
         self.cmd_height[env_ids] = sample_uniform(h_lo, h_hi, (n,), self.device)
+
+    def _clamp_manual_commands(self) -> None:
+        """Keep operator commands inside the policy's trained command ranges."""
+        vx_lo, vx_hi = self.profile.commands.vx_range
+        wz_lo, wz_hi = self.profile.commands.wz_range
+        h_lo, h_hi = self.profile.commands.height_range
+        self.cmd_vx.clamp_(float(vx_lo), float(vx_hi))
+        self.cmd_wz.clamp_(float(wz_lo), float(wz_hi))
+        self.cmd_height.clamp_(float(h_lo), float(h_hi))
+
+    def enable_manual_commands(self) -> None:
+        """Use externally supplied commands (keyboard/teleop) instead of sampling.
+
+        The SCUT keyboard controller writes ``env.command`` and ``env.height_cmd``;
+        in this mode reset keeps those operator commands instead of resampling a
+        random command.
+        """
+        self._manual_commands = True
+        self.command[:, 1].zero_()
+        self._clamp_manual_commands()
 
     def set_training_progress(
         self,
@@ -234,6 +264,8 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         # step, which is what the action-rate reward and observation should see.
         self.previous_actions.copy_(self.actions)
         self.actions.copy_(torch.clamp(actions, -1.0, 1.0))
+        if self._manual_commands:
+            self._clamp_manual_commands()
 
     def _apply_action(self) -> None:
         hip_actions = self.actions[:, : len(self.hip_ids)]

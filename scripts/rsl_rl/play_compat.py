@@ -382,6 +382,29 @@ def main():
     if args_cli.keyboard and controller is not None:
         # 设置环境引用
         controller.set_env(env)
+
+        # wheel_legged profiles expose the command tensors in the SCUT Direct
+        # convention (command/height_cmd) and use the policy's trained command
+        # ranges.  Keep W/S/A/D and Z/X inside the manifest ranges for those
+        # profiles; older SCUT tasks keep the original 2.0/2.0 keyboard tuning.
+        profile = getattr(env.unwrapped, "profile", None)
+        if profile is not None:
+            if hasattr(env.unwrapped, "enable_manual_commands"):
+                env.unwrapped.enable_manual_commands()
+            vx_limit = max(
+                abs(float(profile.commands.vx_range[0])),
+                abs(float(profile.commands.vx_range[1])),
+            )
+            wz_limit = max(
+                abs(float(profile.commands.wz_range[0])),
+                abs(float(profile.commands.wz_range[1])),
+            )
+            controller.set_velocity_command_limits(vx_limit, wz_limit)
+            keyboard_config.pos_sensitivity = vx_limit
+            keyboard_config.rot_sensitivity = wz_limit
+            height_range = list(profile.commands.height_range)
+        else:
+            height_range = [0.15, 0.55]
         
         # 初始化高度命令：从环境配置读取默认值，确保与环境一致
         default_height = getattr(env_cfg, "default_height_cmd", 0.24)
@@ -393,7 +416,7 @@ def main():
             
             controller.set_default_height(initial_height)
             controller.set_current_height(initial_height)
-            controller.set_height_range([0.15, 0.55])  # 高度范围限制
+            controller.set_height_range(height_range)
             print(f"[INFO] 初始高度命令: {initial_height:.3f} (从环境读取: {current_env_height:.3f}, 配置默认: {default_height:.3f})")
         else:
             print("[WARNING] 环境没有height_cmd属性，无法设置高度控制")

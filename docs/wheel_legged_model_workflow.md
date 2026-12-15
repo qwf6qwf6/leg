@@ -206,6 +206,12 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 和自研轮腿 v1/v2 任务；纯华南虎 V14 基线保存在 `scut-v14-baseline` 分支和
 `baseline-scut-v14-runnable` 标签中，可随时对照。
 
+无窗口回放用 `--headless`；要看画面或手动控制时改成带窗口运行，并给
+`play_compat.py` 加 `--real-time`。wheel_legged profile 支持 `--keyboard`
+手动键盘输入：`W/S` 前进/后退、`A/D` 左/右转、`Z/X` 升/降高度、`L` 复位；
+命令会按清单的训练范围限幅，并在 reset 时保留手动指令。完整按键说明和
+启动命令见 `pretrained/wheel_legged_v2_flat/README.md`。
+
 ## 4. 训练、续训与回放
 
 训练命令里任务名选 profile，其余参数沿用原训练脚本：

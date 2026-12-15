@@ -92,6 +92,25 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y \
   --max_steps 50 --checkpoint pretrained/wheel_legged_v2_flat/model_6000.pt
 ```
 
+图形界面手动键盘控制（带窗口，关掉窗口后退出）：
+
+```bash
+env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y \
+  "$HOME/桌面/leg/isaac51/venv/bin/python" -u scripts/rsl_rl/play_compat.py \
+  --task Robotics-WheelLegged-V2-Flat-Play-v0 --num_envs 1 --real-time \
+  --keyboard --keyboard_episode_length_s 600 \
+  --checkpoint pretrained/wheel_legged_v2_flat/model_6000.pt
+```
+
+先点击 Isaac Sim 窗口使其获得键盘焦点，然后：
+
+- `W` / `S`：前进 / 后退；`A` / `D`：左转 / 右转。
+- `Z` / `X`：升高 / 降低高度；`L`：清零速度并回到默认高度。
+- 松开 `W/S/A/D` 速度归零；松开 `Z/X` 时高度保持。
+- 本模型只接受训练范围内的命令：`W/S` 对应 `vx=±0.8 m/s`，`A/D` 对应
+  `wz=±1.2 rad/s`，`Z/X` 的高度限制为 `0.20–0.24 m`；`Q` 跳跃不适用于
+  wheel_legged。实际速度/转向跟踪精度见上面的评测表（不是满幅跟踪）。
+
 请保持 `model_6000.pt` 与 `params/` 在同一目录下；checkpoint guard 会读取
 `params/env.yaml` 的 profile 与模型指纹。单独检查：
 

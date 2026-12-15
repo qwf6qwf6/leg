@@ -173,6 +173,19 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   切换；V1 的 300 轮权重仍在 `pretrained/wheel_legged_v1_flat/`，但只作为
   V1 链路验证和对照，不是速度跟踪控制器。
 
+### 5.6 手动键盘回放
+
+- `play_compat.py --keyboard` 已适配 wheel_legged profile：环境暴露
+  `command`/`height_cmd`，手动模式在 reset 时保留操作员指令，并把
+  `vx`、`wz`、高度限幅到清单训练范围；W/S 为前进/后退、A/D 为左/右转、
+  Z/X 为升/降高度、L 复位。V2 实测初始高度 0.230 m，键盘速度灵敏度
+  0.800/1.200（对应 `vx=±0.8 m/s`、`wz=±1.2 rad/s`），高度限制
+  0.20–0.24 m；Q 跳跃不属于本模型。
+- 无头接口测试验证了：手动指令从 `command` 视图同步到观测、越界值被
+  限幅到范围、手动指令在 reset 后保留；正常无头回放和 checkpoint guard
+  仍通过。GUI 手动模式启动日志显示“键盘控制模式已启用”“初始高度命令:
+  0.230”和最终权重校验通过，实际按键需在 Isaac Sim 窗口有焦点时使用。
+
 ## 6. 未完成/明确限制
 
 - V1 300 次是链路验证短训；V1 继续训练到 6299 仍无法跟踪，根因是气弹簧
