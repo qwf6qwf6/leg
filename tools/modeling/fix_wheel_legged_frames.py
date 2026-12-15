@@ -128,7 +128,7 @@ def main() -> None:
     parser.add_argument(
         "--asset-dir",
         type=Path,
-        default=Path("source/agent_world/agent_world/assets/wheel_legged"),
+        default=Path("source/agent_world/agent_world/assets/robots/wheel_legged/v1"),
         help="包含 wheel_legged.urdf / wheel_legged_mujoco.xml / meshes 的目录",
     )
     args = parser.parse_args()

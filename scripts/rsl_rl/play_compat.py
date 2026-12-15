@@ -934,6 +934,7 @@ def main():
         if args_cli.real_time and sleep_time > 0:
             time.sleep(sleep_time)
 
+    print(f"[INFO] Playback finished: steps={play_step}")
     if args_cli.slip_debug:
         mean_slip = slip_sum / max(slip_count, 1)
         over_ratio = slip_over_count / max(slip_count, 1)
