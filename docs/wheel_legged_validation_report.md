@@ -201,6 +201,10 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   页面同时显示命令和实际 base 速度。远程命令经过与键盘相同的训练范围
   限幅，并接入相机跟随、CSV 记录和视口实时轨迹；页面还用 canvas 显示
   实际 base 的简单 XY 轨迹（起点、当前点），服务端提供 `/api/trajectory`。
+- 手机页面原先每 0.5 秒取状态、每 1 秒取轨迹，而 localtunnel 单次请求往返
+  约 0.5 秒，视觉刷新明显偏低。现改为 `/api/stream` 的 SSE 推送，状态变化
+  时下发命令/实际值和增量轨迹；实测公网 SSE 连接后版本从 460 连续推进到
+  496，事件连续到达；仅在 SSE 不可用/出错时回退轮询。
 - 通过 localtunnel 暴露端口后，带 `bypass-tunnel-reminder` 请求头的公网
   测试通过：页面可读、`forward` 把命令置为 `vx=0.8`，2.5 秒后 base 位置
   和实际速度发生变化；再发 `left` 后指令为 `vx=0.8, wz=1.2`，实际

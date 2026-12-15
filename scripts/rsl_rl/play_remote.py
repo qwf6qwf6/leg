@@ -13,7 +13,7 @@ import secrets
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 
 PAGE_HTML = r"""<!doctype html>
@@ -143,6 +143,9 @@ PAGE_HTML = r"""<!doctype html>
       let polling = false;
       let trailPolling = false;
       let trail = [];
+      let trailGeneration = null;
+      let sseConnected = false;
+      let fallbackStarted = false;
 
       function fmt(value, digits) {
         if (value === null || value === undefined) return '—';
@@ -276,16 +279,33 @@ PAGE_HTML = r"""<!doctype html>
         ctx.fillStyle = '#ff5c6c';
         ctx.beginPath(); ctx.arc(mapX(last[0]), mapY(last[1]), 5.0, 0, Math.PI * 2); ctx.fill();
       }
+      function applyTrajectory(trajectory) {
+        if (!trajectory || !Array.isArray(trajectory.points)) return;
+        if (trajectory.restart || trailGeneration === null) {
+          trail = trajectory.points;
+        } else {
+          trail = trail.concat(trajectory.points);
+        }
+        if (trajectory.generation !== null && trajectory.generation !== undefined) {
+          trailGeneration = Number(trajectory.generation);
+        }
+        if (trajectory.restart || trajectory.points.length > 0) {
+          resizePlot();
+        }
+      }
       async function refreshTrail() {
-        if (trailPolling) return;
+        if (trailPolling || sseConnected) return;
         trailPolling = true;
         try {
-          const response = await fetch(api + 'trajectory', { cache: 'no-store' });
-          const payload = await readJson(response);
-          if (Array.isArray(payload.points)) {
-            trail = payload.points;
-            resizePlot();
+          const params = [];
+          if (trailGeneration !== null) {
+            params.push('since=' + trail.length);
+            params.push('gen=' + encodeURIComponent(trailGeneration));
           }
+          const suffix = params.length ? '?' + params.join('&') : '';
+          const response = await fetch(api + 'trajectory' + suffix, { cache: 'no-store' });
+          const payload = await readJson(response);
+          applyTrajectory(payload);
         } catch (err) {
           // keep the last path on transient polling errors
         } finally {
@@ -293,7 +313,7 @@ PAGE_HTML = r"""<!doctype html>
         }
       }
       async function refresh() {
-        if (polling) return;
+        if (polling || sseConnected) return;
         polling = true;
         try {
           const response = await fetch(api + 'state', { cache: 'no-store' });
@@ -326,10 +346,43 @@ PAGE_HTML = r"""<!doctype html>
       if (window.ResizeObserver) {
         new ResizeObserver(resizePlot).observe(canvas);
       }
-      setInterval(refreshTrail, 1000);
-      refreshTrail();
-      setInterval(refresh, 500);
-      refresh();
+      function startFallback() {
+        if (fallbackStarted) return;
+        fallbackStarted = true;
+        setInterval(refresh, 500);
+        setInterval(refreshTrail, 1000);
+      }
+      if (window.EventSource) {
+        const stream = new EventSource(api + 'stream');
+        stream.onopen = () => {
+          sseConnected = true;
+          setConn(true);
+        };
+        stream.onmessage = (event) => {
+          try {
+            const payload = JSON.parse(event.data);
+            render(payload);
+            applyTrajectory(payload.trajectory);
+            setConn(true);
+          } catch (err) {
+            // ignore malformed events; EventSource keeps the stream alive
+          }
+        };
+        stream.onerror = () => {
+          sseConnected = false;
+          setConn(false);
+          startFallback();
+        };
+        refresh();
+        refreshTrail();
+        setTimeout(() => {
+          if (!sseConnected) startFallback();
+        }, 5000);
+      } else {
+        startFallback();
+        refresh();
+        refreshTrail();
+      }
     })();
   </script>
 </body>
@@ -388,6 +441,8 @@ class RemoteControlState:
         self._trajectory: list[list[float]] = []
         self._trajectory_min_distance = 0.03
         self._trajectory_max_points = 2000
+        self._trajectory_generation = 0
+        self._version = 0
 
     @staticmethod
     def _clamp(value: float, bounds: tuple[float, float]) -> float:
@@ -405,6 +460,7 @@ class RemoteControlState:
                     "height_step": self.height_step,
                 },
                 "server_time": time.time(),
+                "version": self._version,
             }
 
     def action(self, name: str) -> dict:
@@ -434,6 +490,7 @@ class RemoteControlState:
                 self._command["height"] = self._clamp(self.default_height, self.height_range)
             else:
                 raise ValueError(f"unknown action: {name}")
+            self._version += 1
             return {
                 "command": dict(self._command),
                 "telemetry": dict(self._telemetry),
@@ -444,6 +501,7 @@ class RemoteControlState:
                     "height_step": self.height_step,
                 },
                 "server_time": time.time(),
+                "version": self._version,
             }
 
     def apply_to_env(self, env) -> None:
@@ -488,6 +546,7 @@ class RemoteControlState:
                 pass
         with self._lock:
             self._telemetry = telemetry
+            self._version += 1
             x = telemetry.get("x")
             y = telemetry.get("y")
             if x is not None and y is not None:
@@ -496,17 +555,37 @@ class RemoteControlState:
                     self._trajectory.append([x, y])
                     if len(self._trajectory) > self._trajectory_max_points:
                         self._trajectory = self._trajectory[::2]
+                        self._trajectory_generation += 1
 
-    def trajectory_snapshot(self) -> dict:
+    def trajectory_snapshot(
+        self,
+        since: int | None = None,
+        generation: int | None = None,
+    ) -> dict:
         with self._lock:
+            total = len(self._trajectory)
+            restart = (
+                since is None
+                or generation is None
+                or generation != self._trajectory_generation
+                or since < 0
+                or since > total
+            )
+            if restart:
+                points = [list(point) for point in self._trajectory]
+            else:
+                points = [list(point) for point in self._trajectory[since:]]
             return {
-                "points": [list(point) for point in self._trajectory],
-                "count": len(self._trajectory),
+                "points": points,
+                "count": total,
+                "restart": restart,
+                "generation": self._trajectory_generation,
             }
 
 
 class _RemoteHandler(BaseHTTPRequestHandler):
     server_version = "WheelLeggedRemote/1.0"
+    protocol_version = "HTTP/1.1"
 
     def log_message(self, format, *args):  # noqa: A003 - silence polling logs
         return
@@ -526,13 +605,79 @@ class _RemoteHandler(BaseHTTPRequestHandler):
     def _json(self, status: int, payload: dict) -> None:
         self._send(status, json.dumps(payload, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
 
+    def _stream_updates(self) -> None:
+        """Server-Sent Events stream for low-latency phone feedback."""
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Accel-Buffering", "no")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+        state = self.server.control_state  # type: ignore[attr-defined]
+        stop_event = getattr(self.server, "control_stop_event", None)
+        last_version = None
+        last_count = None
+        last_generation = None
+        last_send = time.monotonic()
+        try:
+            while stop_event is None or not stop_event.is_set():
+                snapshot = state.snapshot()
+                version = snapshot.get("version")
+                if version != last_version:
+                    trajectory = state.trajectory_snapshot(last_count, last_generation)
+                    payload = {
+                        "type": "update",
+                        "state": snapshot,
+                        "trajectory": trajectory,
+                    }
+                    self.wfile.write(
+                        b"data: "
+                        + json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                        + b"\n\n"
+                    )
+                    self.wfile.flush()
+                    last_version = version
+                    last_count = trajectory["count"]
+                    last_generation = trajectory["generation"]
+                    last_send = time.monotonic()
+                elif time.monotonic() - last_send > 1.0:
+                    self.wfile.write(b": keepalive\n\n")
+                    self.wfile.flush()
+                    last_send = time.monotonic()
+                time.sleep(0.05)
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            return
+
     def do_GET(self):  # noqa: N802
-        path = urlparse(self.path).path
+        parsed = urlparse(self.path)
+        path = parsed.path
+        query = parse_qs(parsed.query)
         token_path = self._token_path()
         if path in (token_path, token_path + "/"):
             self._send(200, PAGE_HTML.encode("utf-8"), "text/html; charset=utf-8")
+        elif path == token_path + "/api/stream":
+            self._stream_updates()
         elif path == token_path + "/api/trajectory":
-            self._json(200, {"ok": True, **self.server.control_state.trajectory_snapshot()})  # type: ignore[attr-defined]
+            def query_int(name: str):
+                values = query.get(name)
+                if not values:
+                    return None
+                try:
+                    return int(values[0])
+                except (TypeError, ValueError):
+                    return None
+
+            self._json(
+                200,
+                {
+                    "ok": True,
+                    **self.server.control_state.trajectory_snapshot(  # type: ignore[attr-defined]
+                        since=query_int("since"),
+                        generation=query_int("gen"),
+                    ),
+                },
+            )
         elif path == token_path + "/api/state":
             self._json(200, {"ok": True, "state": self.server.control_state.snapshot()})  # type: ignore[attr-defined]
         elif path == "/favicon.ico":
@@ -584,6 +729,8 @@ class RemoteControlServer:
         self._httpd.daemon_threads = True
         self._httpd.control_state = state  # type: ignore[attr-defined]
         self._httpd.control_token = self.token  # type: ignore[attr-defined]
+        self._stop_event = threading.Event()
+        self._httpd.control_stop_event = self._stop_event  # type: ignore[attr-defined]
         self.port = int(self._httpd.server_address[1])
         self._thread = threading.Thread(
             target=self._httpd.serve_forever,
@@ -600,6 +747,7 @@ class RemoteControlServer:
         self._thread.start()
 
     def stop(self) -> None:
+        self._stop_event.set()
         self._httpd.shutdown()
         self._httpd.server_close()
         self._thread.join(timeout=2.0)

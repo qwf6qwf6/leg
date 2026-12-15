@@ -220,7 +220,8 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 等隧道暴露该端口，即可在手机浏览器点按 W/S/A/D 式按钮移动。该模式自动
 启用手动指令、相机跟随、实际轨迹记录和视口轨迹显示；启动命令与手机端
 的注意事项见 `pretrained/wheel_legged_v2_flat/README.md`。手机页面也会显示
-一条简单的实际 XY 轨迹（起点、当前点）。
+一条简单的实际 XY 轨迹（起点、当前点），并通过 SSE 实时推送状态和增量
+轨迹，断线时回退轮询。
 
 ## 4. 训练、续训与回放
 
