@@ -16,6 +16,7 @@ import os
 
 # 导入子模块，触发 gymnasium 环境注册
 import agent_tasks.direct.wheelbipe.wheelbipe_V14  # noqa: F401
+import agent_tasks.direct.wheel_legged  # noqa: F401  [本地] 我们的轮腿任务；不修改原 V14
 
 # Parent Path
 RootPath = os.path.dirname(os.path.abspath(__file__))

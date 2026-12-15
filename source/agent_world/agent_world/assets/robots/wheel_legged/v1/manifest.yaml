@@ -1,0 +1,94 @@
+schema_version: 1
+profile_id: wheel_legged_v1
+task_prefix: Robotics-WheelLegged-V1
+display_name: 自研轮腿 V1（2026-12-14 CAD）
+robot_family: wheel_legged
+version: v1
+description: >-
+  从 SolidWorks 总装导出的轮腿机器人。4 个髋电机（每腿 thigh + crank）与
+  2 个 M3508 轮电机主动，其余 10 个关节被动，含 4 个闭链约束。
+
+asset:
+  urdf: wheel_legged.urdf
+  usd: usd/wheel_legged.usd
+  mjcf: wheel_legged_mujoco.xml
+  urdf_sha256: c8e2259a48c946d44d2b8453de0d04fc4b540f064366aa66867e4a31515a37f9
+  usd_sha256: 6449df681c688c8710a3f09fcb2fb61e0092b19f34e878aa14952ec1e1da2c77
+  # 交付资产中 visual/collision 与关节坐标系的固定平移差；已由修复脚本扣除
+  geometry_frame_fix: [0.371560195, 0.0, -0.171893123]
+
+model:
+  base_link: base_link
+  expected_rigid_bodies: 19
+  expected_runtime_joints: 16
+  expected_usd_joints: 22
+  expected_loop_joints: 4
+  total_mass: 10.0035
+  wheel_radius: 0.068
+  wheel_track: 0.445345
+  # 零位、双轮落地时 base_link 质心离地高度；由轮心相对 base_link 的位置反推
+  stand_height: 0.1918
+  initial_base_height: 0.21
+  min_base_height: 0.13
+  max_tilt_rad: 0.55
+
+action:
+  # 语义动作顺序固定为：4 个髋（位置）+ 2 个轮（速度）
+  # sign 把原始关节量映射到“正向物理旋转”；左髋 +Y、右髋 -Y，左轮 -Y、右轮 +Y
+  hip:
+    - joint: L_hip_thigh
+      sign: 1.0
+      default: 0.0
+      lower: -3.2
+      upper: 3.2
+    - joint: L_hip_crank
+      sign: 1.0
+      default: 0.0
+      lower: -3.2
+      upper: 3.2
+    - joint: R_hip_thigh
+      sign: -1.0
+      default: 0.0
+      lower: -3.2
+      upper: 3.2
+    - joint: R_hip_crank
+      sign: -1.0
+      default: 0.0
+      lower: -3.2
+      upper: 3.2
+  wheel:
+    - joint: L_wheel_joint
+      sign: -1.0
+      default: 0.0
+    - joint: R_wheel_joint
+      sign: 1.0
+      default: 0.0
+  hip_action_scale: 0.50
+  wheel_velocity_scale: 30.0
+
+actuators:
+  hip:
+    stiffness: 80.0
+    damping: 4.0
+    effort_limit: 40.0
+    velocity_limit: 17.6
+    armature: 0.0158
+  wheel:
+    stiffness: 0.0
+    damping: 0.5
+    effort_limit: 3.0
+    velocity_limit: 50.0
+    armature: 0.0
+
+commands:
+  vx_range: [-0.8, 0.8]
+  wz_range: [-1.2, 1.2]
+  height_range: [0.18, 0.21]
+  scale_init: 0.3
+  ramp_steps: 48000
+
+notes:
+  - 气弹簧力还没有写入环境/资产，先按纯被动滑动副运行。
+  - 关节限位 ±3.2 rad 与弹簧行程 ±0.40 m 是交付方给的占位值。
+  - 交付 CAD 的部分惯量/质心数据疑似受子装配体坐标变换影响，尤其 R_shank；
+    当前先保留源数据，训练前需要进一步核验。

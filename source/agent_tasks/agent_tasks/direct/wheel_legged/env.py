@@ -1,0 +1,327 @@
+"""Flat-ground wheel-legged environment driven by model manifests.
+
+The environment is intentionally independent of the SCUT V14 task.  It takes a
+profile id from its generated subclass, injects the profile's USD/actuators and
+resolves all joints by explicit name.  No joint order is inferred from the USD
+tree traversal.
+"""
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+import torch
+
+import isaaclab.sim as sim_utils
+from isaaclab.assets import Articulation
+from isaaclab.envs import DirectRLEnv
+from isaaclab.sim.spawners.from_files import GroundPlaneCfg, spawn_ground_plane
+from isaaclab.utils.math import quat_apply_inverse, sample_uniform
+
+from agent_world.robots import ProfileError, RobotProfile, load_profile
+
+from .env_cfg import (
+    WheelLeggedFlatEnvCfg,
+    build_articulation_cfg,
+)
+
+
+class WheelLeggedFlatEnv(DirectRLEnv):
+    """Direct RL environment for a 4-hip + 2-wheel wheel-legged robot."""
+
+    cfg: WheelLeggedFlatEnvCfg
+
+    # Set by generated subclasses.  Keeping this a class attribute means the
+    # task name alone determines the profile, while the manifest supplies data.
+    PROFILE_ID: str = ""
+    OBSERVATION_DIM: int = 25
+
+    def __init__(
+        self,
+        cfg: WheelLeggedFlatEnvCfg,
+        render_mode: str | None = None,
+        **kwargs,
+    ):
+        if not self.PROFILE_ID:
+            raise ProfileError("WheelLeggedFlatEnv must be registered through a profile subclass")
+        profile = load_profile(self.PROFILE_ID)
+        profile.validate_flat_task_layout()
+        self.profile: RobotProfile = profile
+
+        # The base class builds spaces, scene and buffers in __init__, so the
+        # model-specific configuration must be injected before calling super().
+        cfg.robot_cfg = build_articulation_cfg(profile)
+        cfg.profile_id = profile.profile_id
+        cfg.model_fingerprint = profile.fingerprint
+        cfg.action_space = profile.action_dim
+        cfg.observation_space = self.OBSERVATION_DIM
+
+        super().__init__(cfg, render_mode, **kwargs)
+
+        self._resolve_joints()
+        self._init_buffers()
+
+    # ------------------------------------------------------------------ model
+    def _resolve_joints(self) -> None:
+        runtime_names = list(self.robot.joint_names)
+        if self.profile.expected_runtime_joints is not None:
+            if self.robot.num_joints != self.profile.expected_runtime_joints:
+                raise ProfileError(
+                    f"{self.profile.profile_id}: expected {self.profile.expected_runtime_joints} "
+                    f"articulation joints after USD import, got {self.robot.num_joints}. "
+                    f"Loaded joints: {runtime_names}"
+                )
+        if self.profile.expected_rigid_bodies is not None:
+            if self.robot.num_bodies != self.profile.expected_rigid_bodies:
+                raise ProfileError(
+                    f"{self.profile.profile_id}: expected {self.profile.expected_rigid_bodies} "
+                    f"bodies, got {self.robot.num_bodies}"
+                )
+        missing = [name for name in self.profile.action_joint_names if name not in runtime_names]
+        if missing:
+            raise ProfileError(
+                f"{self.profile.profile_id}: action joints missing from articulation: {missing}. "
+                f"Loaded joints: {runtime_names}"
+            )
+        # Resolve by explicit name, never by USD traversal order.
+        index = {name: i for i, name in enumerate(runtime_names)}
+        self.hip_ids = [index[name] for name in self.profile.hip_joint_names]
+        self.wheel_ids = [index[name] for name in self.profile.wheel_joint_names]
+        self.action_ids = self.hip_ids + self.wheel_ids
+        self._joint_lower = torch.tensor(
+            [
+                j.lower if j.lower is not None else -torch.inf
+                for j in self.profile.hip_joints
+            ],
+            dtype=torch.float,
+            device=self.device,
+        )
+        self._joint_upper = torch.tensor(
+            [
+                j.upper if j.upper is not None else torch.inf
+                for j in self.profile.hip_joints
+            ],
+            dtype=torch.float,
+            device=self.device,
+        )
+
+    def _init_buffers(self) -> None:
+        n = self.num_envs
+        self.actions = torch.zeros(n, self.profile.action_dim, device=self.device)
+        self.previous_actions = torch.zeros_like(self.actions)
+
+        self.hip_signs = torch.tensor(
+            [j.sign for j in self.profile.hip_joints], dtype=torch.float, device=self.device
+        )
+        self.wheel_signs = torch.tensor(
+            [j.sign for j in self.profile.wheel_joints], dtype=torch.float, device=self.device
+        )
+        self.hip_defaults = torch.tensor(
+            [j.default for j in self.profile.hip_joints], dtype=torch.float, device=self.device
+        )
+        # The semantic wheel action is a forward wheel speed command; wheel
+        # defaults are raw zero and therefore need no subtraction.
+        self.hip_action_scale = float(self.profile.hip_action_scale)
+        self.wheel_velocity_scale = float(self.profile.wheel_velocity_scale)
+
+        self.cmd_vx = torch.zeros(n, device=self.device)
+        self.cmd_wz = torch.zeros(n, device=self.device)
+        self.cmd_height = torch.full(
+            (n,),
+            float(self.profile.initial_base_height),
+            device=self.device,
+        )
+        self.cmd_scale = float(self.profile.commands.scale_init)
+        if self.cfg.command_scale_override is not None:
+            self.cmd_scale = float(self.cfg.command_scale_override)
+        self._gravity_vec = torch.tensor(
+            [0.0, 0.0, -1.0], dtype=torch.float, device=self.device
+        ).repeat(n, 1)
+        self._up_axis = torch.tensor(
+            [0.0, 0.0, 1.0], dtype=torch.float, device=self.device
+        )
+
+    # ------------------------------------------------------------------ scene
+    def _setup_scene(self):
+        if self.cfg.robot_cfg is None:
+            raise RuntimeError("robot_cfg was not resolved from a model profile")
+        self.robot = Articulation(self.cfg.robot_cfg)
+        spawn_ground_plane(prim_path="/World/ground", cfg=GroundPlaneCfg())
+        self.scene.clone_environments(copy_from_source=False)
+        self.scene.articulations["robot"] = self.robot
+        if self.device == "cpu":
+            self.scene.filter_collisions(global_prim_paths=[])
+        light_cfg = sim_utils.DomeLightCfg(intensity=2000.0, color=(0.75, 0.75, 0.75))
+        light_cfg.func("/World/Light", light_cfg)
+
+    # --------------------------------------------------------------- commands
+    def _resample_commands(self, env_ids: torch.Tensor) -> None:
+        if len(env_ids) == 0:
+            return
+        n = len(env_ids)
+        if self.cfg.command_scale_override is not None:
+            scale = float(self.cfg.command_scale_override)
+        else:
+            ramp = int(self.profile.commands.ramp_steps)
+            progress = 1.0 if ramp <= 0 else min(1.0, float(self.common_step_counter) / ramp)
+            start = float(self.profile.commands.scale_init)
+            scale = start + (1.0 - start) * progress
+        self.cmd_scale = scale
+        vx_lo, vx_hi = self.profile.commands.vx_range
+        wz_lo, wz_hi = self.profile.commands.wz_range
+        self.cmd_vx[env_ids] = sample_uniform(vx_lo * scale, vx_hi * scale, (n,), self.device)
+        self.cmd_wz[env_ids] = sample_uniform(wz_lo * scale, wz_hi * scale, (n,), self.device)
+        h_lo, h_hi = self.profile.commands.height_range
+        self.cmd_height[env_ids] = sample_uniform(h_lo, h_hi, (n,), self.device)
+
+    # ------------------------------------------------------------------ action
+    def _pre_physics_step(self, actions: torch.Tensor) -> None:
+        # ``previous_actions`` is the action applied on the previous control
+        # step, which is what the action-rate reward and observation should see.
+        self.previous_actions.copy_(self.actions)
+        self.actions.copy_(torch.clamp(actions, -1.0, 1.0))
+
+    def _apply_action(self) -> None:
+        hip_actions = self.actions[:, : len(self.hip_ids)]
+        wheel_actions = self.actions[:, len(self.hip_ids) :]
+
+        hip_targets = (
+            self.hip_defaults.unsqueeze(0)
+            + self.hip_signs.unsqueeze(0) * self.hip_action_scale * hip_actions
+        )
+        hip_targets = torch.maximum(torch.minimum(hip_targets, self._joint_upper), self._joint_lower)
+        self.robot.set_joint_position_target(hip_targets, joint_ids=self.hip_ids)
+
+        wheel_targets = self.wheel_signs.unsqueeze(0) * self.wheel_velocity_scale * wheel_actions
+        self.robot.set_joint_velocity_target(wheel_targets, joint_ids=self.wheel_ids)
+        # Position error is zero for the speed-controlled wheels; this is the
+        # same convention used by the proven SCUT wheel velocity control.
+        self.robot.set_joint_position_target(
+            self.robot.data.joint_pos[:, self.wheel_ids],
+            joint_ids=self.wheel_ids,
+        )
+
+    # --------------------------------------------------------------- observation
+    def _get_observations(self) -> torch.Tensor:
+        base_ang_vel = self.robot.data.root_ang_vel_b
+        gravity = quat_apply_inverse(self.robot.data.root_quat_w, self._gravity_vec)
+        hip_pos = self.robot.data.joint_pos[:, self.hip_ids]
+        hip_vel = self.robot.data.joint_vel[:, self.hip_ids]
+        wheel_vel = self.robot.data.joint_vel[:, self.wheel_ids]
+
+        # Signed quantities make left and right legs comparable even though
+        # their raw joint axes point in opposite directions.
+        hip_pos_sem = self.hip_signs.unsqueeze(0) * (hip_pos - self.hip_defaults.unsqueeze(0))
+        hip_vel_sem = self.hip_signs.unsqueeze(0) * hip_vel
+        wheel_vel_sem = self.wheel_signs.unsqueeze(0) * wheel_vel
+
+        obs = torch.cat(
+            [
+                torch.stack([self.cmd_vx, self.cmd_wz, self.cmd_height], dim=-1),
+                base_ang_vel * 0.5,
+                gravity,
+                hip_pos_sem,
+                hip_vel_sem * 0.1,
+                wheel_vel_sem * 0.1,
+                self.actions,
+            ],
+            dim=-1,
+        )
+        if obs.shape[-1] != self.OBSERVATION_DIM:
+            raise RuntimeError(f"observation dim {obs.shape[-1]} != {self.OBSERVATION_DIM}")
+        return obs
+
+    # ------------------------------------------------------------------ reward
+    def _get_rewards(self) -> torch.Tensor:
+        root_quat = self.robot.data.root_quat_w
+        roll, pitch = _euler_from_quat(root_quat)
+        vx = self.robot.data.root_lin_vel_b[:, 0]
+        wz = self.robot.data.root_ang_vel_b[:, 2]
+        base_h = self.robot.data.root_pos_w[:, 2] - self.scene.env_origins[:, 2]
+
+        reward = self.cfg.rew_alive * torch.ones(self.num_envs, device=self.device)
+        reward = reward + self.cfg.rew_track_vx * torch.exp(-2.0 * (vx - self.cmd_vx) ** 2)
+        reward = reward + self.cfg.rew_track_wz * torch.exp(-2.0 * (wz - self.cmd_wz) ** 2)
+        reward = reward + self.cfg.rew_upright * torch.exp(
+            -self.cfg.upright_scale * (roll**2 + pitch**2)
+        )
+        reward = reward + self.cfg.rew_height * torch.exp(
+            -((base_h - self.cmd_height) / self.cfg.height_sigma) ** 2
+        )
+        reward = reward + self.cfg.rew_action_rate * torch.mean(
+            (self.actions - self.previous_actions) ** 2, dim=-1
+        )
+        torques = self.robot.data.applied_torque[:, self.action_ids]
+        reward = reward + self.cfg.rew_torque * torch.sum(torques**2, dim=-1)
+        reward = reward + self.cfg.rew_terminated * self.reset_terminated.to(torch.float)
+        return reward
+
+    # -------------------------------------------------------------------- done
+    def _get_dones(self) -> tuple[torch.Tensor, torch.Tensor]:
+        roll, pitch = _euler_from_quat(self.robot.data.root_quat_w)
+        base_h = self.robot.data.root_pos_w[:, 2] - self.scene.env_origins[:, 2]
+        tilt_bad = (torch.abs(roll) > self.profile.max_tilt_rad) | (
+            torch.abs(pitch) > self.profile.max_tilt_rad
+        )
+        too_low = base_h < self.profile.min_base_height
+        time_out = self.episode_length_buf >= self.max_episode_length - 1
+        return tilt_bad | too_low, time_out
+
+    # ------------------------------------------------------------------- reset
+    def _reset_idx(self, env_ids: Sequence[int] | None = None) -> None:
+        if env_ids is None:
+            env_ids = torch.arange(self.num_envs, device=self.device, dtype=torch.long)
+        elif not isinstance(env_ids, torch.Tensor):
+            env_ids = torch.as_tensor(list(env_ids), device=self.device, dtype=torch.long)
+        super()._reset_idx(env_ids)
+        n = len(env_ids)
+        if n == 0:
+            return
+
+        root_state = self.robot.data.default_root_state[env_ids].clone()
+        root_state[:, :3] += self.scene.env_origins[env_ids]
+        root_state[:, :2] += sample_uniform(-0.03, 0.03, (n, 2), self.device)
+        root_state[:, 2] += sample_uniform(-0.01, 0.01, (n,), self.device)
+        self.robot.write_root_state_to_sim(root_state, env_ids=env_ids)
+
+        joint_pos = self.robot.data.default_joint_pos[env_ids].clone()
+        # Perturb only the action joints.  Passive joints start at the manifest's
+        # default pose so the closed-chain constraints are not shocked at reset.
+        hip_noise = sample_uniform(-0.03, 0.03, (n, len(self.hip_ids)), self.device)
+        joint_pos[:, self.hip_ids] += hip_noise
+        joint_vel = torch.zeros_like(joint_pos)
+        self.robot.write_joint_state_to_sim(joint_pos, joint_vel, env_ids=env_ids)
+
+        self.actions[env_ids] = 0.0
+        self.previous_actions[env_ids] = 0.0
+        self._resample_commands(env_ids)
+
+
+def _euler_from_quat(quat: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """Return roll and pitch from an (w, x, y, z) quaternion."""
+    w, x, y, z = quat[:, 0], quat[:, 1], quat[:, 2], quat[:, 3]
+    roll = torch.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y))
+    pitch = torch.asin(torch.clamp(2 * (w * y - z * x), -1.0, 1.0))
+    return roll, pitch
+
+
+def _sanitize_class_suffix(text: str) -> str:
+    return "".join(ch if ch.isalnum() else "_" for ch in text)
+
+
+def get_profile_env_class(profile_id: str) -> type[WheelLeggedFlatEnv]:
+    """Return (and lazily create) the env subclass for a profile id."""
+    name = f"WheelLeggedFlatEnv_{_sanitize_class_suffix(profile_id)}"
+    existing = globals().get(name)
+    if existing is not None:
+        return existing
+    cls = type(
+        name,
+        (WheelLeggedFlatEnv,),
+        {
+            "PROFILE_ID": profile_id,
+            "__module__": __name__,
+            "__doc__": f"Wheel-legged flat env for profile {profile_id}.",
+        },
+    )
+    globals()[name] = cls
+    return cls

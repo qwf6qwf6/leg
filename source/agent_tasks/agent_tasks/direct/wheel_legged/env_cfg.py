@@ -1,0 +1,111 @@
+"""Flat-ground wheel-legged task configuration.
+
+The task is model-agnostic: the concrete robot is injected by
+``WheelLeggedFlatEnv`` from a versioned manifest in ``assets/robots``.
+"""
+from __future__ import annotations
+
+import isaaclab.sim as sim_utils
+from isaaclab.actuators import IdealPDActuatorCfg
+from isaaclab.assets import ArticulationCfg
+from isaaclab.envs import DirectRLEnvCfg
+from isaaclab.scene import InteractiveSceneCfg
+from isaaclab.sim import SimulationCfg
+from isaaclab.utils import configclass
+
+from agent_world.robots import RobotProfile
+
+
+def build_articulation_cfg(profile: RobotProfile) -> ArticulationCfg:
+    """Create the Isaac Lab articulation config for one profile."""
+    hip = profile.hip_actuator
+    wheel = profile.wheel_actuator
+    return ArticulationCfg(
+        prim_path="/World/envs/env_.*/Robot",
+        spawn=sim_utils.UsdFileCfg(
+            usd_path=str(profile.usd_path),
+            activate_contact_sensors=False,
+            rigid_props=sim_utils.RigidBodyPropertiesCfg(
+                disable_gravity=False,
+                max_depenetration_velocity=1.0,
+                linear_damping=0.0,
+                angular_damping=0.0,
+            ),
+            articulation_props=sim_utils.ArticulationRootPropertiesCfg(
+                fix_root_link=False,
+                enabled_self_collisions=False,
+                solver_position_iteration_count=12,
+                solver_velocity_iteration_count=6,
+            ),
+        ),
+        init_state=ArticulationCfg.InitialStateCfg(
+            pos=(0.0, 0.0, profile.initial_base_height),
+            joint_pos={".*": 0.0},
+            joint_vel={".*": 0.0},
+        ),
+        actuators={
+            "hips": IdealPDActuatorCfg(
+                joint_names_expr=list(profile.hip_joint_names),
+                stiffness=hip.stiffness,
+                damping=hip.damping,
+                effort_limit=hip.effort_limit,
+                velocity_limit=hip.velocity_limit,
+                armature=hip.armature,
+            ),
+            "wheels": IdealPDActuatorCfg(
+                joint_names_expr=list(profile.wheel_joint_names),
+                stiffness=wheel.stiffness,
+                damping=wheel.damping,
+                effort_limit=wheel.effort_limit,
+                velocity_limit=wheel.velocity_limit,
+                armature=wheel.armature,
+            ),
+        },
+    )
+
+
+@configclass
+class WheelLeggedFlatEnvCfg(DirectRLEnvCfg):
+    """Common task configuration for all supported wheel-legged profiles."""
+
+    # Deliberately left to the env so the config class itself can be reused by
+    # every profile while the user-visible configuration remains YAML-driven.
+    decimation = 4
+    episode_length_s = 20.0
+    action_space = 6
+    observation_space = 25
+    state_space = 0
+
+    sim: SimulationCfg = SimulationCfg(dt=0.005, render_interval=4)
+    scene: InteractiveSceneCfg = InteractiveSceneCfg(
+        num_envs=1024,
+        env_spacing=2.0,
+        replicate_physics=True,
+        clone_in_fabric=False,
+    )
+
+    robot_cfg: ArticulationCfg | None = None
+    profile_id: str = ""
+    model_fingerprint: str = ""
+
+    # override command amplitude during Play / demos; None follows the curriculum
+    command_scale_override: float | None = None
+
+    # rewards (dimensionless values added every control step)
+    rew_alive: float = 1.0
+    rew_track_vx: float = 1.5
+    rew_track_wz: float = 1.0
+    rew_upright: float = 0.5
+    rew_height: float = 0.5
+    rew_action_rate: float = -0.01
+    rew_torque: float = -0.0005
+    rew_terminated: float = -20.0
+    upright_scale: float = 6.0
+    height_sigma: float = 0.02
+
+
+@configclass
+class WheelLeggedFlatPlayEnvCfg(WheelLeggedFlatEnvCfg):
+    """Playback configuration: full-size commands, no amplitude ramp."""
+
+    command_scale_override: float | None = 1.0
