@@ -111,6 +111,19 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y \
   `wz=±1.2 rad/s`，`Z/X` 的高度限制为 `0.20–0.24 m`；`Q` 跳跃不适用于
   wheel_legged。实际速度/转向跟踪精度见上面的评测表（不是满幅跟踪）。
 
+手动模式会自动记录机器人**实际 base 运动轨迹**（不是指令轨迹）：
+
+- CSV 路径：`logs/play_trajectories/wheel_legged_v2_<启动时间>.csv`，约每
+  0.02 s 一行；
+- 列包含 `step/time_s/episode/is_reset/x_m/y_m/z_m/roll_rad/pitch_rad/yaw_rad`，
+  以及命令 `cmd_vx_mps/cmd_wz_radps/cmd_height_m` 和实际
+  `actual_vx_mps/actual_wz_radps`；
+- 关闭回放窗口时会生成同名 `.png`：左边是 XY 实际轨迹（起点、终点和
+  reset 点），右边是 base 实际高度-时间曲线；
+- 键盘手动回放默认开启轨迹记录；加 `--no_trajectory` 可关闭。非键盘回放
+  可以用 `--record_trajectory` 显式开启，`--trajectory_output <csv路径>`
+  指定输出文件。
+
 请保持 `model_6000.pt` 与 `params/` 在同一目录下；checkpoint guard 会读取
 `params/env.yaml` 的 profile 与模型指纹。单独检查：
 

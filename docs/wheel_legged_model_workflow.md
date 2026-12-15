@@ -210,7 +210,9 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 `play_compat.py` 加 `--real-time`。wheel_legged profile 支持 `--keyboard`
 手动键盘输入：`W/S` 前进/后退、`A/D` 左/右转、`Z/X` 升/降高度、`L` 复位；
 命令会按清单的训练范围限幅，并在 reset 时保留手动指令。完整按键说明和
-启动命令见 `pretrained/wheel_legged_v2_flat/README.md`。
+启动命令见 `pretrained/wheel_legged_v2_flat/README.md`。手动回放还会自动
+记录实际 base 轨迹（`logs/play_trajectories/wheel_legged_v2_<时间戳>.csv`，
+关窗时生成同名 XY/高度图）；其他回放可用 `--record_trajectory` 显式开启。
 
 ## 4. 训练、续训与回放
 

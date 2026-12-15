@@ -229,6 +229,8 @@ python scripts/view_robot.py --task=Robotics-Wheelbipe-V14-Rough-Play-v0 --num_e
 V1 的 300 次短训权重位于 `pretrained/wheel_legged_v1_flat/`，仅保留为 V1
 链路验证和 V1/V2 对照；详见
 [`pretrained/wheel_legged_v1_flat/README.md`](pretrained/wheel_legged_v1_flat/README.md)。
+V2 的图形界面手动键盘回放会用 `--keyboard`，并自动把机器人实际 base 轨迹
+记录到 `logs/play_trajectories/`（关窗时生成 XY/高度图）。
 
 ## Project Structure
 

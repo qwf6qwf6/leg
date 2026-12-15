@@ -185,6 +185,11 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   限幅到范围、手动指令在 reset 后保留；正常无头回放和 checkpoint guard
   仍通过。GUI 手动模式启动日志显示“键盘控制模式已启用”“初始高度命令:
   0.230”和最终权重校验通过，实际按键需在 Isaac Sim 窗口有焦点时使用。
+- 手动模式默认记录机器人实际 base 轨迹（不是指令轨迹），写入
+  `logs/play_trajectories/wheel_legged_v2_<时间戳>.csv`，关窗时生成同名
+  XY/高度 PNG。无头 50 步回放实测生成 51 个采样（含初始姿态）及图像，
+  列包含世界坐标、yaw、命令和实际速度；手动 GUI 启动日志确认自动记录
+  已启用。当前机器实际运动为部分跟踪，轨迹以实际 base 位移为准。
 
 ## 6. 未完成/明确限制
 

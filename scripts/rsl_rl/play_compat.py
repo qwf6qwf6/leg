@@ -41,6 +41,24 @@ parser.add_argument(
 parser.add_argument("--plot", action="store_true", default=False, help="Enable real-time data visualization (matplotlib).")
 parser.add_argument("--expand_obs_dims", action="store_true", default=False, help="Whether to pad observation to four dims.")
 parser.add_argument("--max_steps", type=int, default=0, help="Stop play after this many steps; 0 runs until closed.")
+parser.add_argument(
+    "--record_trajectory",
+    action="store_true",
+    default=False,
+    help="Record the actual base trajectory to CSV and save an XY/height plot at close.",
+)
+parser.add_argument(
+    "--trajectory_output",
+    type=str,
+    default=None,
+    help="CSV path for trajectory recording; default logs/play_trajectories/<profile>_<timestamp>.csv.",
+)
+parser.add_argument(
+    "--no_trajectory",
+    action="store_true",
+    default=False,
+    help="Disable the automatic trajectory recording during wheel_legged --keyboard playback.",
+)
 parser.add_argument("--slip_debug", action="store_true", default=False, help="Print wheel-ground slip diagnostics.")
 parser.add_argument("--slip_debug_interval", type=int, default=50, help="Steps between slip diagnostic prints.")
 parser.add_argument("--slip_wheel_radius", type=float, default=None, help="Wheel radius used by slip diagnostics.")
@@ -96,6 +114,7 @@ logging.getLogger().addFilter(QuatRotateFilter())
 import gymnasium as gym
 import os
 import time
+from datetime import datetime
 import torch
 import copy
 
@@ -107,6 +126,7 @@ import sys
 # 添加当前目录到路径，以便导入同目录下的模块
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from keyboard_controller import Se3KeyboardMobile, Se3KeyboardMobileCfg
+from play_trajectory import PlayTrajectoryRecorder
 
 try:
     PLOT_AVAILABLE = True
@@ -624,6 +644,48 @@ def main():
             print(f"[地形] 列→类型映射: {dict(enumerate(_col_to_type))}")
             print(f"[地形] 格子起点: x={_x_start:.1f}, y={_y_start:.1f}, 单格={_cell_size}m ({_num_rows}行×{_num_cols}列)")
 
+    # --------------------------------------------------------------- trajectory
+    trajectory_recorder = None
+    env_profile = getattr(env.unwrapped, "profile", None)
+    auto_trajectory = (
+        bool(args_cli.keyboard)
+        and not args_cli.no_trajectory
+        and env_profile is not None
+    )
+    record_trajectory = bool(
+        args_cli.record_trajectory or args_cli.trajectory_output or auto_trajectory
+    )
+    if record_trajectory:
+        trajectory_label = (
+            getattr(env_profile, "profile_id", None) if env_profile is not None else None
+        ) or (args_cli.task or "playback")
+        if args_cli.trajectory_output:
+            trajectory_path = os.path.abspath(
+                os.path.expanduser(args_cli.trajectory_output)
+            )
+        else:
+            safe_label = "".join(
+                ch if (ch.isalnum() or ch in "-_") else "_"
+                for ch in str(trajectory_label)
+            )
+            trajectory_path = os.path.abspath(
+                os.path.join(
+                    "logs",
+                    "play_trajectories",
+                    f"{safe_label}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
+                )
+            )
+        try:
+            trajectory_recorder = PlayTrajectoryRecorder(
+                env, trajectory_path, label=str(trajectory_label)
+            )
+            trajectory_recorder.record(0, initial=True)
+            print(f"[INFO] 实际运动轨迹记录已启用: {trajectory_path}")
+            print("[INFO] 关闭回放时会生成同名 .png 俯视/高度图")
+        except Exception as exc:
+            print(f"[WARNING] 实际运动轨迹记录初始化失败: {exc}")
+            trajectory_recorder = None
+
     # simulate environment
     play_step = 0
     slip_sum = 0.0
@@ -754,6 +816,8 @@ def main():
                 obs, rewards, terminated, truncated, extras = step_result
 
             play_step += 1
+            if trajectory_recorder is not None:
+                trajectory_recorder.record(play_step)
 
             if args_cli.slip_debug:
                 slip_info = compute_wheel_slip_diagnostics(
@@ -975,6 +1039,12 @@ def main():
             plotter.close()
         except Exception as e:
             print(f"[WARNING] Failed to save/close plotter: {e}")
+
+    if trajectory_recorder is not None:
+        try:
+            trajectory_recorder.close()
+        except Exception as exc:
+            print(f"[WARNING] 实际运动轨迹保存失败: {exc}")
     
     # close the simulator
     env.close()
