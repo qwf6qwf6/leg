@@ -212,6 +212,17 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   --max_iterations 20000
 ```
 
+当前带气弹簧的 V2 由于动力学和 29 维观测都与 V1 不同，需要从新动力学
+重新训练，不能直接把 V1 的 25 维权重当 checkpint 加载；本次交付使用
+1024 环境、无窗口、每 500 轮保存：
+
+```bash
+env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
+  scripts/rsl_rl/train_compat.py \
+  --task Robotics-WheelLegged-V2-Flat-v0 --num_envs 1024 --headless \
+  --seed 101 --max_iterations 6000
+```
+
 续训：
 
 ```bash
