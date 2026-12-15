@@ -8,6 +8,9 @@
 不变，只增加气弹簧支撑和相应的训练高度区间；V1 目录未改动，旧任务与旧权重
 仍可加载。具体流程见 `docs/wheel_legged_model_workflow.md`。
 
+已训练权重和无头评测结果见
+`pretrained/wheel_legged_v2_flat/`（`model_6000.pt`）。
+
 ## 文件
 
 | 文件 | 说明 |

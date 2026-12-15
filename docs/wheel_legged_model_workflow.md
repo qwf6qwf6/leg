@@ -183,7 +183,13 @@ guard 会根据指纹拒绝跨版本加载。
 切换就是选择对应的任务名，不需要改代码：
 
 ```bash
-# 新模型
+# 自研轮腿 V2（气弹簧版，当前交付权重）
+env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
+  scripts/rsl_rl/play_compat.py \
+  --task Robotics-WheelLegged-V2-Flat-Play-v0 --num_envs 1 --headless \
+  --max_steps 100 --checkpoint pretrained/wheel_legged_v2_flat/model_6000.pt
+
+# 自研轮腿 V1（无气弹簧旧版权重，只作对照）
 env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   scripts/rsl_rl/play_compat.py \
   --task Robotics-WheelLegged-V1-Flat-Play-v0 --num_envs 1 --headless \
@@ -283,6 +289,14 @@ agent_world.robots.checkpoint.validate_checkpoint_for_task
 "$PY" tools/modeling/check_checkpoint.py \
   --task Robotics-WheelLegged-V1-Flat-Play-v0 \
   --checkpoint pretrained/wheel_legged_v1_flat/model_299.pt
+```
+
+V2 只需换任务名和权重路径；V1/V2 指纹不同，权重会互相拒绝：
+
+```bash
+"$PY" tools/modeling/check_checkpoint.py \
+  --task Robotics-WheelLegged-V2-Flat-Play-v0 \
+  --checkpoint pretrained/wheel_legged_v2_flat/model_6000.pt
 ```
 
 把 `model_299.pt` 和 `params/` 分开复制会触发“找不到 env.yaml”的拒绝；

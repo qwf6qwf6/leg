@@ -2,7 +2,8 @@
 
 > 本仓库 `main` 已集成自研 `wheel_legged` 轮腿模型接入和电脑本地华南虎 V14
 > 训练基线：华南虎 26k 平地权重见 `pretrained/wheelbipe_v14_flat_26k/`，
-> 自研轮腿 300 次短训权重见 `pretrained/wheel_legged_v1_flat/`。
+> 自研轮腿 V2 气弹簧版最终权重见 `pretrained/wheel_legged_v2_flat/`
+> （`model_6000.pt`），V1 的 300 次短训权重见 `pretrained/wheel_legged_v1_flat/`。
 > 只想取纯华南虎 V14 原始可运行基线时，使用 `scut-v14-baseline` 分支或
 > `baseline-scut-v14-runnable` 标签。
 >
@@ -222,8 +223,11 @@ python scripts/rsl_rl/play.py --task=Robotics-Wheelbipe-V14-Flat-Play-v0 --num_e
 python scripts/view_robot.py --task=Robotics-Wheelbipe-V14-Rough-Play-v0 --num_envs=1
 ```
 
-自研轮腿 v1 的 300 次短训权重位于 `pretrained/wheel_legged_v1_flat/`，包含
-`model_299.pt` 与训练配置；回放命令、指纹和限制见
+自研轮腿 V2 的最终气弹簧训练权重位于 `pretrained/wheel_legged_v2_flat/`，
+包含 `model_6000.pt`、训练配置、无头评测数据和说明；回放、指纹和已知限制见
+[`pretrained/wheel_legged_v2_flat/README.md`](pretrained/wheel_legged_v2_flat/README.md)。
+V1 的 300 次短训权重位于 `pretrained/wheel_legged_v1_flat/`，仅保留为 V1
+链路验证和 V1/V2 对照；详见
 [`pretrained/wheel_legged_v1_flat/README.md`](pretrained/wheel_legged_v1_flat/README.md)。
 
 ## Project Structure
