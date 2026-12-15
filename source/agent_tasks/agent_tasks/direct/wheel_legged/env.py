@@ -154,6 +154,7 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         self.cmd_scale = float(self.profile.commands.scale_init)
         if self.cfg.command_scale_override is not None:
             self.cmd_scale = float(self.cfg.command_scale_override)
+        self._training_progress_step_offset = 0
         self._gravity_vec = torch.tensor(
             [0.0, 0.0, -1.0], dtype=torch.float, device=self.device
         ).repeat(n, 1)
@@ -183,7 +184,17 @@ class WheelLeggedFlatEnv(DirectRLEnv):
             scale = float(self.cfg.command_scale_override)
         else:
             ramp = int(self.profile.commands.ramp_steps)
-            progress = 1.0 if ramp <= 0 else min(1.0, float(self.common_step_counter) / ramp)
+            # On resume the runner tells us its iteration; translate that into
+            # the env-step position of the command curriculum so a resumed run
+            # does not silently restart the curriculum from scale_init.
+            curriculum_step = float(self.common_step_counter) + float(
+                self._training_progress_step_offset
+            )
+            progress = (
+                1.0
+                if ramp <= 0
+                else min(1.0, max(0.0, curriculum_step / ramp))
+            )
             start = float(self.profile.commands.scale_init)
             scale = start + (1.0 - start) * progress
         self.cmd_scale = scale
@@ -193,6 +204,29 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         self.cmd_wz[env_ids] = sample_uniform(wz_lo * scale, wz_hi * scale, (n,), self.device)
         h_lo, h_hi = self.profile.commands.height_range
         self.cmd_height[env_ids] = sample_uniform(h_lo, h_hi, (n,), self.device)
+
+    def set_training_progress(
+        self,
+        iteration: int | None = None,
+        mean_total_reward: float | None = None,
+    ) -> None:
+        """Anchor the env-step curriculum to the runner iteration on resume.
+
+        ``train_compat.py`` calls this once before training.  The SCUT V14 env
+        has the same hook.  Without it, a resumed run's ``common_step_counter``
+        starts at zero and its command curriculum restarts from ``scale_init``.
+        """
+
+        if iteration is not None:
+            steps_per_iteration = int(
+                getattr(self.cfg, "training_progress_steps_per_iteration", 24)
+            )
+            self._training_progress_step_offset = (
+                max(int(iteration), 0) * steps_per_iteration
+                - int(self.common_step_counter)
+            )
+        # Kept for signature parity with the SCUT hook; no reward logging here.
+        _ = mean_total_reward
 
     # ------------------------------------------------------------------ action
     def _pre_physics_step(self, actions: torch.Tensor) -> None:

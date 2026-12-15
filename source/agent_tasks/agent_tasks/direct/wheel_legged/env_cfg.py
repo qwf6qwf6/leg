@@ -89,6 +89,10 @@ class WheelLeggedFlatEnvCfg(DirectRLEnvCfg):
     action_space = 6
     observation_space = 25
     state_space = 0
+    # PPO collects num_steps_per_env env steps per runner iteration.  The
+    # command curriculum is expressed in env steps, so resumes need this
+    # anchor to keep the curriculum where it left off.
+    training_progress_steps_per_iteration = 24
 
     sim: SimulationCfg = SimulationCfg(dt=0.005, render_interval=4)
     scene: InteractiveSceneCfg = InteractiveSceneCfg(
