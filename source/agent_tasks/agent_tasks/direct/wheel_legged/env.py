@@ -53,7 +53,12 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         cfg.profile_id = profile.profile_id
         cfg.model_fingerprint = profile.fingerprint
         cfg.action_space = profile.action_dim
-        cfg.observation_space = self.OBSERVATION_DIM
+        self.observation_dim = self.OBSERVATION_DIM
+        if profile.observe_base_lin_vel:
+            self.observation_dim += 3
+        if profile.observe_base_height:
+            self.observation_dim += 1
+        cfg.observation_space = self.observation_dim
 
         super().__init__(cfg, render_mode, **kwargs)
 
@@ -82,10 +87,18 @@ class WheelLeggedFlatEnv(DirectRLEnv):
                 f"{self.profile.profile_id}: action joints missing from articulation: {missing}. "
                 f"Loaded joints: {runtime_names}"
             )
+        spring_names = list(self.profile.spring_joint_names)
+        missing_spring = [name for name in spring_names if name not in runtime_names]
+        if missing_spring:
+            raise ProfileError(
+                f"{self.profile.profile_id}: spring joints missing from articulation: "
+                f"{missing_spring}. Loaded joints: {runtime_names}"
+            )
         # Resolve by explicit name, never by USD traversal order.
         index = {name: i for i, name in enumerate(runtime_names)}
         self.hip_ids = [index[name] for name in self.profile.hip_joint_names]
         self.wheel_ids = [index[name] for name in self.profile.wheel_joint_names]
+        self.spring_ids = [index[name] for name in spring_names]
         self.action_ids = self.hip_ids + self.wheel_ids
         self._joint_lower = torch.tensor(
             [
@@ -122,6 +135,14 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         # defaults are raw zero and therefore need no subtraction.
         self.hip_action_scale = float(self.profile.hip_action_scale)
         self.wheel_velocity_scale = float(self.profile.wheel_velocity_scale)
+        self.spring_force = None
+        if self.profile.spring is not None:
+            self.spring_force = torch.full(
+                (n, len(self.spring_ids)),
+                float(self.profile.spring.force),
+                dtype=torch.float,
+                device=self.device,
+            )
 
         self.cmd_vx = torch.zeros(n, device=self.device)
         self.cmd_wz = torch.zeros(n, device=self.device)
@@ -199,6 +220,10 @@ class WheelLeggedFlatEnv(DirectRLEnv):
             self.robot.data.joint_pos[:, self.wheel_ids],
             joint_ids=self.wheel_ids,
         )
+        if self.spring_force is not None:
+            # Constant gas-spring force, applied to the prismatic spring
+            # joints through their (non-policy) actuator group.
+            self.robot.set_joint_effort_target(self.spring_force, joint_ids=self.spring_ids)
 
     # --------------------------------------------------------------- observation
     def _get_observations(self) -> torch.Tensor:
@@ -226,8 +251,15 @@ class WheelLeggedFlatEnv(DirectRLEnv):
             ],
             dim=-1,
         )
-        if obs.shape[-1] != self.OBSERVATION_DIM:
-            raise RuntimeError(f"observation dim {obs.shape[-1]} != {self.OBSERVATION_DIM}")
+        if self.profile.observe_base_lin_vel:
+            # V2 gains actual base velocity feedback; the legacy V1 interface
+            # must remain exactly 25-D for its existing checkpoints.
+            obs = torch.cat([obs, self.robot.data.root_lin_vel_b * 0.5], dim=-1)
+        if self.profile.observe_base_height:
+            base_height = self.robot.data.root_pos_w[:, 2] - self.scene.env_origins[:, 2]
+            obs = torch.cat([obs, base_height.unsqueeze(-1)], dim=-1)
+        if obs.shape[-1] != self.observation_dim:
+            raise RuntimeError(f"observation dim {obs.shape[-1]} != {self.observation_dim}")
         return obs
 
     # ------------------------------------------------------------------ reward

@@ -1,0 +1,3726 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="wheel_legged">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="6.1772513" />
+      <inertia ixx="0.10846529" ixy="0.00357818406" ixz="0.000938748635" iyy="0.170157462" iyz="-0.0018288589" izz="0.239069112" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0138.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0139.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0140.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0141.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0142.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0143.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0144.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0145.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0146.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0147.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0148.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0149.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0150.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0151.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0152.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0153.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0154.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0155.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0156.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0157.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0158.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0159.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0160.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0161.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0162.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0163.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0164.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0165.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0166.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0167.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0168.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0169.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0170.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0171.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0172.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0173.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0174.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0175.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0176.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0177.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0178.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0179.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0180.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0181.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0182.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0183.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0184.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0185.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0186.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0187.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0188.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0189.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0190.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0191.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0192.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0193.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0194.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0195.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0196.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0197.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0198.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0199.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0200.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0201.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0202.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0203.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0204.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0205.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0206.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0207.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0208.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0209.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0210.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0211.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0212.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0213.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0214.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0215.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0216.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0217.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0218.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0219.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0220.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0221.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0222.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0223.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0224.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0225.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0226.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0227.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0228.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0229.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0230.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0231.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0232.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0233.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0234.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0235.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0236.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0237.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0238.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0239.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0240.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0241.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0242.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0243.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0244.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0245.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0246.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0247.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0248.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0249.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0250.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0251.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0252.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0253.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0254.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0255.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0256.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0257.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0258.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0259.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0260.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0261.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0262.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0263.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0264.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0265.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0266.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0267.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0268.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0269.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0270.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0271.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0272.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0273.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0274.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0275.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0276.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0277.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0278.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0279.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0280.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0281.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0282.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0283.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0284.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0285.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0286.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0287.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0288.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0289.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0290.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0291.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0292.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0293.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0294.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0295.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0296.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0297.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0298.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0299.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0300.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0301.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0302.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0303.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0304.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0305.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0306.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0307.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0308.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0309.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0310.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0311.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0312.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0313.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0314.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0315.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0316.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0317.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0318.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0319.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0320.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0321.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0322.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0323.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0324.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0325.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0326.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0327.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0328.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0329.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0330.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0331.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0332.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0333.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0334.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0335.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0336.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0337.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0338.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0339.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0340.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0341.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0342.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0343.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0344.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0345.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0346.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0347.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0348.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0349.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0350.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0351.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0352.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0353.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0354.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0355.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0356.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0357.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0358.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0359.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0360.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0361.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0362.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0363.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0364.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0365.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0366.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0367.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0368.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0369.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0370.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0371.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0372.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0373.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0374.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0375.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0376.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0377.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0378.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0379.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0380.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0381.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0382.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0383.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0384.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0385.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0386.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0387.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0388.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0389.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.316548756 -1.15014529 0.114970928" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link__m0390.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.052231723 -0.00414526 -0.056877354" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0399999917 0.292000055 0.025000006" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.087768285 -0.00414526 -0.056877354" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0400000066 0.292000055 0.025000006" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.017768277 -0.08714533 -0.024377355" rpy="0 0 0" />
+      <geometry>
+        <box size="0.321000025 0.0199999809 0.0399999917" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.087768278 -0.00414526 -0.062377358" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0379000008 0.121999979 0.0119999945" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.087818279 0.10470468 -0.051377351" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0379000157 0.0716999769 0.0119999945" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.087718284 -0.11299532 -0.051377351" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0379000008 0.0716999769 0.0119999945" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.052231723 -0.00414526 -0.062377358" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0379000008 0.121999979 0.0119999945" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.017768277 0.07885468 -0.024377355" rpy="0 0 0" />
+      <geometry>
+        <box size="0.321000025 0.0199999809 0.0399999917" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.052281716 -0.11299532 -0.051377351" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0379000306 0.0716999769 0.0119999945" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.052181729 0.10470468 -0.051377351" rpy="0 0 0" />
+      <geometry>
+        <box size="0.037899971 0.0716999769 0.0119999945" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.122768289 0.07885468 -0.039377349" rpy="0 0 0" />
+      <geometry>
+        <box size="0.104000002 0.0176000595 0.00800000131" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.122768289 0.07885468 -0.009377355" rpy="0 0 0" />
+      <geometry>
+        <box size="0.104000002 0.0176000595 0.00799998641" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.017768277 0.07885468 -0.009377355" rpy="0 0 0" />
+      <geometry>
+        <box size="0.104000017 0.0176000595 0.00799998641" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.087231719 0.07885468 -0.009377355" rpy="0 0 0" />
+      <geometry>
+        <box size="0.104000002 0.0176000595 0.00799998641" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.087231719 0.07885468 -0.039377349" rpy="0 0 0" />
+      <geometry>
+        <box size="0.104000002 0.0176000595 0.00800000131" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.017768277 0.07885468 -0.039377349" rpy="0 0 0" />
+      <geometry>
+        <box size="0.104000017 0.0176000595 0.00800000131" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.017768277 -0.08714533 -0.009377355" rpy="0 0 0" />
+      <geometry>
+        <box size="0.104000017 0.0176000595 0.00799998641" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.017768277 -0.08714533 -0.039377349" rpy="0 0 0" />
+      <geometry>
+        <box size="0.104000017 0.0176000595 0.00800000131" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.087231719 -0.08714533 -0.009377355" rpy="0 0 0" />
+      <geometry>
+        <box size="0.104000002 0.0176000595 0.00799998641" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.087231719 -0.08714533 -0.039377349" rpy="0 0 0" />
+      <geometry>
+        <box size="0.104000002 0.0176000595 0.00800000131" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.122768289 -0.08714533 -0.039377349" rpy="0 0 0" />
+      <geometry>
+        <box size="0.104000002 0.0176000595 0.00800000131" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.122768289 -0.08714533 -0.009377351" rpy="0 0 0" />
+      <geometry>
+        <box size="0.104000002 0.0176000595 0.00799999386" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.017768277 -0.13234529 0.021622647" rpy="0 0 0" />
+      <geometry>
+        <box size="0.30245845 0.0419999957 0.131999996" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.017768277 0.12405467 0.021622647" rpy="0 0 0" />
+      <geometry>
+        <box size="0.30245845 0.0420000553 0.131999996" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.076973477 -0.1291953 0.020622646" rpy="0 0 0" />
+      <geometry>
+        <box size="0.09799999 0.0617000461 0.09799999" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.076973477 0.12090469 0.020622646" rpy="0 0 0" />
+      <geometry>
+        <box size="0.09799999 0.0617001057 0.09799999" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.112510024 0.12090469 0.020622646" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0980000049 0.0617001057 0.09799999" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.112510024 -0.1291953 0.020622646" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0980000049 0.0617000461 0.09799999" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.163481706 -0.00414532 -0.046377355" rpy="0 0 0" />
+      <geometry>
+        <box size="0.178499967 0.245000005 0.00400000811" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.19901828 -0.00414532 -0.046377355" rpy="0 0 0" />
+      <geometry>
+        <box size="0.178500004 0.245000005 0.00400000811" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.111231738 0.06485468 -0.040377351" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0480000079 0.00800001621 0.00800000131" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.111231738 -0.07314533 -0.040377351" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0480000079 0.00800001621 0.00800000131" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.148231709 -0.00414532 -0.049877355" rpy="0 0 0" />
+      <geometry>
+        <box size="0.14199993 0.146000028 0.00299999118" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.144231745 -0.00414526 -0.060277352" rpy="0 0 0" />
+      <geometry>
+        <box size="0.105674624 0.121674538 0.0178000033" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.248768276 -0.00414526 -0.057377355" rpy="0 0 0" />
+      <geometry>
+        <box size="0.00599999726 0.0499999523 0.0179999918" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.183268281 -0.00414532 -0.067877354" rpy="0 0 0" />
+      <geometry>
+        <box size="0.140999995 0.149999976 0.00300000608" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.144268288 -0.07314533 -0.057377355" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0429999977 0.00800001621 0.0179999918" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.144268288 0.06485468 -0.057377355" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0429999977 0.00800001621 0.0179999918" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.01776827 0.17790568 0.055622643" rpy="0 0 0" />
+      <geometry>
+        <box size="0.045999974 0.12770009 0.0361681879" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.01776827 0.24075556 0.046623787" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0599999726 0.00999999046 0.0520022959" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.01776827 0.21500558 0.055622644" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0599975884 0.0414999723 0.0599388201" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.145731711 -0.00414532 -0.002377356" rpy="0 0 0" />
+      <geometry>
+        <box size="0.142999977 0.245000005 0.00400000811" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.211484203 -0.00414526 0.026122644" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0745049715 0.141000032 0.133000003" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.188731724 0.08485472 0.00262264" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0349999964 0.00600004196 0.00599999726" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.17702631 0.08835471 0.047372642" rpy="0 0 0" />
+      <geometry>
+        <box size="0.11958915 0.000999927521 0.0955000017" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.17702631 -0.09664529 0.047372642" rpy="0 0 0" />
+      <geometry>
+        <box size="0.11958915 0.00100004673 0.0955000017" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.188731724 -0.09314531 0.00262264" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0349999964 0.00599992275 0.00599999726" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.141731733 0.04460472 0.00262264" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0349999964 0.00599992275 0.00599999726" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.141731733 -0.05289531 0.00262264" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0349999964 0.00600004196 0.00599999726" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.181268277 0.07560468 -0.002377356" rpy="0 0 0" />
+      <geometry>
+        <box size="0.142999999 0.0855000019 0.00400000811" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.181268277 -0.08389532 -0.002377359" rpy="0 0 0" />
+      <geometry>
+        <box size="0.142999999 0.0855000019 0.00400000066" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.247020764 -0.00414526 0.026122644" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0745049715 0.141000032 0.133000003" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.210512801 -0.00414532 -0.023977356" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0685109645 0.0839999914 0.0199999958" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.210782616 -0.00414532 -0.011177359" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0679713339 0.0839999914 0.00559999794" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.207768283 -0.00414532 -0.00637736" rpy="0 0 0" />
+      <geometry>
+        <box size="0.076000005 0.107499957 0.00400000066" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.214127599 0.00466311 0.047026183" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0539894849 0.0529990196 0.0827776156" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.214243042 -0.02834248 0.046814023" rpy="0 0 0" />
+      <geometry>
+        <box size="0.054105483 0.0171790123 0.082990827" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.224268275 0.08485472 0.00262264" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0350000039 0.00600004196 0.00599999726" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.231312847 0.08835471 0.047372642" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0820891559 0.000999927521 0.0955000017" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.017768277 -0.00414526 -0.070377359" rpy="0 0 0" />
+      <geometry>
+        <box size="0.122000024 0.190000057 0.00200000405" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.01776827 -0.186196206 0.055622643" rpy="0 0 0" />
+      <geometry>
+        <box size="0.045999974 0.12770009 0.0361681879" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.01776827 -0.249046234 0.046623787" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0599999726 0.0100000501 0.0520022959" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.01776827 -0.223296223 0.055622643" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0599273145 0.0414999723 0.0599992722" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.023629955 0.19725561 0.057050659" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0792880654 0.00600004196 0.0668451507" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.223243417 -0.19033995 0.046545027" rpy="0 0 0" />
+      <geometry>
+        <box size="0.012000002 0.000999987125 0.0119919926" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.145656108 -0.19033995 0.070305476" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0119997412 0.000999987125 0.0119946301" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.140760669 -0.0029729 0.022995467" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0714843869 0.105442643 0.136502126" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.003765813 -0.00433671 -0.061208183" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0399796963 0.0623731613 0.00873833895" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.224268275 -0.09314531 0.00262264" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0350000039 0.00599992275 0.00599999726" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.231312847 -0.09664529 0.047372642" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0820891559 0.00100004673 0.0955000017" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.228537658 0.1213547 -0.037425267" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0705878139 0.00600004196 0.0660958141" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.199731716 0.11535472 -0.007377358" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0349999666 0.00599992275 0.00599999726" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.220231691 0.11535472 -0.051377358" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0350000262 0.00599992275 0.00599999726" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.220231691 -0.1236453 -0.051377358" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0350000262 0.00600004196 0.00599999726" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.228537658 -0.12964529 -0.037425267" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0705878139 0.00599992275 0.0660958141" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.199731716 -0.1236453 -0.007377358" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0349999666 0.00600004196 0.00599999726" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.257731715 0.12835473 -0.064377347" rpy="-1.57079633 1.15932818e-14 -1.15932818e-14" />
+      <geometry>
+        <cylinder radius="0.0150000442" length="0.00599992275" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.257731715 -0.13664531 -0.064377347" rpy="-1.57079633 1.15932818e-14 -1.15932818e-14" />
+      <geometry>
+        <cylinder radius="0.0150000442" length="0.00600004196" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.257731744 -0.12264526 -0.064377347" rpy="-1.57079633 1.15932818e-14 -1.15932818e-14" />
+      <geometry>
+        <cylinder radius="0.0150000586" length="0.00600004196" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.257731744 0.11435473 -0.064377355" rpy="-1.57079633 1.15932818e-14 -1.15932818e-14" />
+      <geometry>
+        <cylinder radius="0.0150000555" length="0.00600004196" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.264074211 0.1213547 -0.037425267" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0705877822 0.00600004196 0.0660958141" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.255768279 0.11535472 -0.051377358" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0350000039 0.00599992275 0.00599999726" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.235268275 0.11535472 -0.007377358" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0350000039 0.00599992275 0.00599999726" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.293268278 0.11435473 -0.064377355" rpy="1.57079633 2.22044605e-16 2.22044605e-16" />
+      <geometry>
+        <cylinder radius="0.0150000138" length="0.00600004196" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.264074211 -0.12964529 -0.037425267" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0705877822 0.00599992275 0.0660958141" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.293268278 0.12835473 -0.064377355" rpy="1.57079633 2.22044605e-16 2.22044605e-16" />
+      <geometry>
+        <cylinder radius="0.0150000138" length="0.00599992275" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.235268275 -0.1236453 -0.007377358" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0350000039 0.00600004196 0.00599999726" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.293268279 -0.1236453 -0.064377347" rpy="1.57079633 2.22044605e-16 2.22044605e-16" />
+      <geometry>
+        <cylinder radius="0.0150000165" length="0.00600004196" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.293268278 -0.13564527 -0.064377355" rpy="1.57079633 2.22044605e-16 2.22044605e-16" />
+      <geometry>
+        <cylinder radius="0.0150000138" length="0.00600004196" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_thigh">
+    <inertial>
+      <origin xyz="-0.0114962395 0.0623919033 -0.0161921618" rpy="0 0 0" />
+      <mass value="0.495862776" />
+      <inertia ixx="0.00276471404" ixy="-0.000101430472" ixz="-0.000146689514" iyy="0.00113417105" iyz="0.000325126857" izz="0.00332027586" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_thigh__m0055.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_thigh__m0056.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_thigh__m0057.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_thigh__m0058.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_thigh__m0059.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_thigh__m0060.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_thigh__m0061.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_thigh__m0062.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_thigh__m0063.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_thigh__m0064.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_thigh__m0065.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_thigh__m0066.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_thigh__m0067.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_thigh__m0068.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-0.094741761 0.0134986793 -0.034999998" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0690325201 0.0119973421 0.0690325089" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0 0.0260000382 7e-09" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0599999726 0.0519999266 0.0599999931" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-6.645e-06 0.0117500578 1.2185e-05" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0567788184 0.00650000572 0.05677329" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-2.0429e-05 0.0241459762 -0.000171502" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0818650723 0.0132972002 0.0816448759" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-1.7464e-05 0.0207473789 -1.365e-06" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0567649901 0.00650000572 0.0567810722" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="1.05e-07 0.0334946667 3.2e-08" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0707862377 0.0160000324 0.0707991086" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.078401271 0.0317945634 -0.020614541" rpy="0 0 0" />
+      <geometry>
+        <box size="0.241787769 0.0180000067 0.126120904" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.090906314 0.0377945457 -0.028456084" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0229887217 0.00600004196 0.0229887292" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.090906322 0.0297945891 -0.028456081" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0229983926 0.00599992275 0.0229983926" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.090905509 0.0387945925 -0.028458003" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0159970373 0.0039999485 0.0159959197" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.168345022 0.0260445629 -0.052696448" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0499659553 0.0104999542 0.0499659479" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.003736124 0.0350446259 -0.049584541" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0308015943 0.0095000267 0.0196839124" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.123465523 0.0482945596 -0.040013928" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0376158357 0.0149999857 0.0523397774" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.011138469 0.0362945949 -0.047735609" rpy="0 0 0" />
+      <geometry>
+        <box size="0.013500005 0.00400006771 0.0134999976" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_node">
+    <inertial>
+      <origin xyz="0.0108517564 0.0567106013 0.115042789" rpy="0 0 0" />
+      <mass value="0.041912889" />
+      <inertia ixx="0.000207108808" ixy="1.02016147e-05" ixz="3.95516899e-05" iyy="0.00014226156" iyz="-8.60945655e-05" izz="0.000131924148" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_node__m0007.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_node__m0008.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_node__m0009.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.028776155 0.00820269831 -0.010076069" rpy="0 0 0" />
+      <geometry>
+        <box size="0.153689653 0.00899994373 0.126834802" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.094621585 0.00320270308 -0.062500526" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0119999945 0.00100004673 0.0119920075" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.102044763 -0.00650003902 -0.019279522" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0134949088 0.0039999485 0.0134949088" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_short1">
+    <inertial>
+      <origin xyz="-0.0565337427 -0.0828384504 0.0578527101" rpy="0 0 0" />
+      <mass value="0.0467833474" />
+      <inertia ixx="0.000617749557" ixy="-7.45828646e-05" ixz="5.65050408e-05" iyy="0.000334829452" iyz="0.000292999854" izz="0.000395953405" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_short1__m0042.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_short1__m0043.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_short1__m0044.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_short1__m0045.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_short1__m0046.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_short1__m0047.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_short1__m0048.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-0.038719359 -0.00449999839 -0.012120182" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0974214599 0.00900006294 0.0442216806" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-6.99999997e-09 -0.00759997636 5e-09" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179989934 0.00499999523 0.0179990046" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.077438719 -0.00759997636 -0.024240366" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179990083 0.00499999523 0.017999012" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.077438715 -0.00140002042 -0.024240362" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179967955 0.00499999523 0.0179967992" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-1.4e-08 -0.00140002042 3e-09" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179968029 0.00499999523 0.0179968029" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.077438715 0.00159994095 -0.02424036" rpy="0 0 0" />
+      <geometry>
+        <box size="0.012000002 0.000999927521 0.0119919926" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-6.99999997e-09 0.00159994095 3e-09" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0119999945 0.000999927521 0.0119924322" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_shank">
+    <inertial>
+      <origin xyz="-0.0675461946 -0.00328258618 -0.0361291527" rpy="0 0 0" />
+      <mass value="0.767952384" />
+      <inertia ixx="0.0044156152" ixy="-7.37179092e-05" ixz="-0.00167588909" iyy="0.00976415579" iyz="-0.00101110275" izz="0.00883305743" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0010.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0011.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0012.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0013.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0014.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0015.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0016.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0017.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0018.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0019.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0020.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0021.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0022.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0023.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0024.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0025.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0026.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0027.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0028.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0029.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0030.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0031.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0032.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0033.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0034.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0035.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0036.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0037.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0038.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0039.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0040.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_shank__m0041.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.112130507 0.00959995717 -0.094451593" rpy="0 0 0" />
+      <geometry>
+        <box size="0.24825386 0.0150001049 0.212899264" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.037069976 -0.00465002328 -0.042346839" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0499781743 0.0105000734 0.0499781892" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.037062506 0.00109991759 -0.042342704" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0349835902 0.00199997425 0.0349869207" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.037059228 0.000849935709 -0.042351577" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0379770547 0.0375000238 0.0379830524" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.037069968 -0.0119500425 -0.042346835" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0389836952 0.0198999643 0.0389837027" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.078577536 -0.00540008813 -0.075872712" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0328602195 0.0149999857 0.0207062215" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.170012224 0.023550007 -0.156408019" rpy="0 0 0" />
+      <geometry>
+        <box size="0.150735706 0.0630999804 0.112447694" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.070143725 -0.00390001804 -0.078229517" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0134944171 0.0039999485 0.013494432" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.070143732 9.99304643e-05 -0.078229517" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0134975314 0.0039999485 0.0134975314" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.150832671 0.0128499004 -0.129123196" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0884631574 0.011500001 0.0697948337" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_wheel">
+    <inertial>
+      <origin xyz="1.34557532e-10 -0.000245010441 3.06911163e-11" rpy="0 0 0" />
+      <mass value="0.3387" />
+      <inertia ixx="0.000606314683" ixy="-3.66743879e-13" ixz="-1.19003513e-13" iyy="0.001185546" iyz="-8.33184869e-14" izz="0.000606314683" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_wheel__m0069.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_wheel__m0070.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-3.7008e-05 -0.00300004331 7.2e-07" rpy="0 0 0" />
+      <geometry>
+        <box size="0.113725975 0.00599992275 0.113762274" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-8e-09 -8.19334791e-08 -3e-09" rpy="1.57079633 1.26965597e-14 1.26965597e-14" />
+      <geometry>
+        <cylinder radius="0.0680000286" length="0.0260000229" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_crank">
+    <inertial>
+      <origin xyz="0.0300454787 0.037281751 0.00288055632" rpy="0 0 0" />
+      <mass value="0.12902386" />
+      <inertia ixx="0.000129358472" ixy="2.38464639e-06" ixz="-2.69833255e-06" iyy="0.000301695487" iyz="-2.19662458e-05" izz="0.000246776573" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_crank__m0001.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_crank__m0002.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_crank__m0003.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_crank__m0004.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_crank__m0005.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_crank__m0006.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.094741747 0.0139987026 -0.034999995" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0699557662 0.0129973888 0.0699557625" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="2.5899e-05 0.0217486773 0.000166051" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0818631351 0.0264972448 0.0816588923" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.033971489 0.042997316 -0.012287321" rpy="0 0 0" />
+      <geometry>
+        <box size="0.13293919 0.0160000324 0.0894694198" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0 0.0472499882 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0541000068 0.0095000267 0.0540999994" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.085470304 0.0389973079 -0.042063005" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179938674 0.00499999523 0.0179938599" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.085470289 0.0419973289 -0.042063009" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0119999945 0.00100004673 0.0119919926" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_short2">
+    <inertial>
+      <origin xyz="-0.0481005108 -0.0183395197 0.0315613429" rpy="0 0 0" />
+      <mass value="0.0521762652" />
+      <inertia ixx="0.000131763747" ixy="3.90419161e-06" ixz="-2.86264441e-05" iyy="0.000200994335" iyz="1.99820081e-05" izz="7.74450286e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_short2__m0049.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_short2__m0050.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_short2__m0051.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_short2__m0052.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-0.040871071 -0.00449992338 -0.024955652" rpy="0 0 0" />
+      <geometry>
+        <box size="0.105721772 0.00899994373 0.0738991052" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-2.99999997e-09 -0.00760008016 4e-09" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179990828 0.00499999523 0.0179990754" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.08175503 -0.00140000501 -0.0488936" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179938674 0.00499999523 0.0179938674" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.081755045 -0.00760008016 -0.0488936" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179824531 0.00499999523 0.0179824531" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_thigh">
+    <inertial>
+      <origin xyz="-0.0109558572 0.0182887362 -0.0302126341" rpy="0 0 0" />
+      <mass value="0.526787655" />
+      <inertia ixx="0.00289628374" ixy="-0.000250970974" ixz="-7.218389e-05" iyy="0.00144666795" iyz="0.000956961838" izz="0.00315772799" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0121.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0122.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0123.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0124.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0125.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0126.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0127.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0128.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0129.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0130.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0131.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0132.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0133.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0134.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_thigh__m0135.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.0260000127 7e-09" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0599999726 0.0519999862 0.0599999931" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="5.3749e-05 -0.0241459805 0.000138244" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0818462968 0.0132973194 0.0817231871" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="9e-08 -0.0334946412 -4.2e-08" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0707894266 0.0159999728 0.0707980078" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-8.24e-06 -0.0117500025 -1.0593e-05" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0567775965 0.00650000572 0.0567752086" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-8.24e-06 -0.0207473236 -1.0593e-05" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0567775965 0.00650000572 0.0567752086" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-6.929e-06 -0.0362446505 -1.1908e-05" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0567786098 0.00650000572 0.0567736365" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-6.929e-06 -0.0457473594 -1.1908e-05" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0567786098 0.00650000572 0.0567736365" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.094741761 -0.0134986835 -0.034999998" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0690325201 0.0119973421 0.0690325089" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.078559897 -0.0317946273 -0.020089945" rpy="0 0 0" />
+      <geometry>
+        <box size="0.242093638 0.0180000067 0.12509663" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.168668061 -0.0260446566 -0.051653158" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0499902368 0.0105000138 0.0499902368" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.091080755 -0.0377946394 -0.027892701" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0229910016 0.00599998236 0.0229909942" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.091080755 -0.0297946232 -0.027892701" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0229977369 0.00599998236 0.0229977444" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.091080099 -0.0287946361 -0.02789063" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0159971118 0.00400000811 0.0159956887" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.123697228 -0.0482946235 -0.039245728" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0376916975 0.0149999857 0.0524483919" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.003439621 -0.0345446366 -0.049590912" rpy="0 0 0" />
+      <geometry>
+        <box size="0.030800879 0.0094999671 0.0195643902" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_node">
+    <inertial>
+      <origin xyz="-0.000955206591 0.0268557438 0.102574443" rpy="0 0 0" />
+      <mass value="0.0498039701" />
+      <inertia ixx="0.000245713902" ixy="-1.73019594e-05" ixz="-1.42555599e-05" iyy="0.000159297323" iyz="-9.74141376e-05" izz="0.000118471334" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_node__m0077.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_node__m0078.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_node__m0079.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_node__m0080.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.028714091 -0.0158137538 -0.010253887" rpy="0 0 0" />
+      <geometry>
+        <box size="0.153037205 0.00900000334 0.127643116" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.036807097 -0.00661103506 0.042575544" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179899037 0.00500005484 0.0179898925" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="1.408e-06 -0.00761102218 1.319e-06" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0159965456 0.00400000811 0.015996635" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.09423279 -0.0108137288 -0.063085161" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0119980872 0.00100004673 0.0119978935" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_short1">
+    <inertial>
+      <origin xyz="-0.0653490579 0.0951108111 0.0689566677" rpy="0 0 0" />
+      <mass value="0.0396765653" />
+      <inertia ixx="0.000541678223" ixy="4.24681593e-05" ixz="3.38845282e-05" iyy="0.000279726478" iyz="-0.000257069464" izz="0.000324036552" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_short1__m0110.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_short1__m0111.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_short1__m0112.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_short1__m0113.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-0.038793658 0.0045000239 -0.011880225" rpy="0 0 0" />
+      <geometry>
+        <box size="0.097564511 0.00900000334 0.0437467322" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.077587311 0.00759997207 -0.023760447" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179996267 0.00499999523 0.0179996192" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.077587308 0.00139998633 -0.023760451" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179898888 0.00500005484 0.0179898962" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-8.99999997e-09 0.00759997207 6e-09" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179893076 0.00499999523 0.0179893076" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_shank">
+    <inertial>
+      <origin xyz="0.0107865401 -0.0236058302 0.368608116" rpy="0 0 0" />
+      <mass value="0.762242365" />
+      <inertia ixx="0.0672737261" ixy="-0.000735277186" ixz="0.0103921468" iyy="0.0684290521" iyz="0.0036578114" izz="0.00388742713" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0081.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0082.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0083.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0084.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0085.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0086.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0087.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0088.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0089.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0090.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0091.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0092.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0093.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0094.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0095.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0096.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0097.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0098.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0099.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0100.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0101.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0102.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0103.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0104.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0105.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0106.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0107.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0108.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_shank__m0109.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.036816272 -0.000849999606 -0.042581843" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0379790664 0.0375000238 0.0379819274" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.036807078 0.0119499787 -0.042575544" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0389638543 0.0198999643 0.0389638469" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.203838649 -0.0235499815 -0.129538188" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0826168656 0.06310004 0.168214098" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.111606977 -0.00960002106 -0.095072832" rpy="0 0 0" />
+      <geometry>
+        <box size="0.247202717 0.0149999857 0.214143973" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.036807078 0.00464998919 -0.042575536" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0499659479 0.0105000138 0.0499659553" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.036799613 -0.00110001129 -0.042571409" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0349836051 0.00200003386 0.0349869207" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.078091513 0.005899988 -0.076372454" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0328622609 0.0149999857 0.0205750316" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.150005336 -0.0128500239 -0.130085023" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0881785899 0.011500001 0.0702051222" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_wheel">
+    <inertial>
+      <origin xyz="1.33121014e-10 0.000245010441 3.63963165e-11" rpy="0 0 0" />
+      <mass value="0.3387" />
+      <inertia ixx="0.000606314683" ixy="3.62692711e-13" ixz="7.79544358e-14" iyy="0.001185546" iyz="9.94892836e-14" izz="0.000606314683" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_wheel__m0136.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_wheel__m0137.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-6.483e-06 0.00299997941 -3.1245e-05" rpy="0 0 0" />
+      <geometry>
+        <box size="0.113761157 0.00600004196 0.113736346" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="7.00000002e-09 -1.1765004e-08 3e-09" rpy="-1.57079633 5.4138427e-16 -5.4138427e-16" />
+      <geometry>
+        <cylinder radius="0.0680000229" length="0.0259999633" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_crank">
+    <inertial>
+      <origin xyz="0.02288598 -0.0368316457 -0.0114228006" rpy="0 0 0" />
+      <mass value="0.146064844" />
+      <inertia ixx="0.000106387211" ixy="-1.70112396e-06" ixz="7.0841137e-05" iyy="0.000276242482" iyz="-7.36143344e-07" izz="0.000247029016" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_crank__m0071.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_crank__m0072.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_crank__m0073.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_crank__m0074.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_crank__m0075.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_crank__m0076.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-6.9603e-05 -0.0217486816 0.000122448" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0818315148 0.026497364 0.0817544628" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.03384243 -0.0429973501 -0.012552117" rpy="0 0 0" />
+      <geometry>
+        <box size="0.132684171 0.0159999728 0.0900097173" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-1.4e-08 -0.0340467888 4e-09" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0540919304 0.0095000267 0.0540919751" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0 -0.0472473401 4e-09" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0540800989 0.0094999671 0.0540800691" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.094741747 -0.0139986771 -0.034999998" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0690324903 0.0129973292 0.0690325089" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.085208223 -0.0419973331 -0.042591378" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0120000243 0.00100004673 0.0119919851" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_short2">
+    <inertial>
+      <origin xyz="-0.0422253661 0.00344360495 0.0302812558" rpy="0 0 0" />
+      <mass value="0.0582803169" />
+      <inertia ixx="0.000149596887" ixy="-1.94865852e-06" ixz="-1.68642318e-05" iyy="0.00022641486" iyz="2.95587615e-05" izz="9.40280016e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_short2__m0114.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_short2__m0115.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_short2__m0116.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_short2__m0117.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_short2__m0118.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-0.041022424 0.0151000085 -0.024713827" rpy="0 0 0" />
+      <geometry>
+        <box size="0.106030107 0.00900000334 0.0734197423" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.082056184 0.0181999865 -0.048386486" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179968774 0.00500005484 0.0179968923" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-4e-09 0.0181999865 2e-09" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179969072 0.00500005484 0.0179968849" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-4e-09 0.0120000007 2e-09" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179823041 0.00499999523 0.0179822817" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.082056169 0.0120000007 -0.048386486" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0179815888 0.00499999523 0.0179816037" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_spring_body">
+    <inertial>
+      <origin xyz="0.0297555238 -0.00611974339 0.0136336086" rpy="0 0 0" />
+      <mass value="0.0104039389" />
+      <inertia ixx="7.77544114e-07" ixy="-1.2706346e-06" ixz="-2.25477228e-06" iyy="1.28433072e-05" iyz="-2.34871566e-07" izz="1.25588793e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_spring_body__m0053.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.032112974 5.44419045e-08 0.008958479" rpy="0 0 0" />
+      <geometry>
+        <box size="0.118273452 0.0119988918 0.0432651117" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_spring_body">
+    <inertial>
+      <origin xyz="0.0298575984 -0.0059013566 0.0132635975" rpy="0 0 0" />
+      <mass value="0.0104039389" />
+      <inertia ixx="7.55274051e-07" ixy="-1.22673485e-06" ixz="-2.22119619e-06" iyy="1.28525198e-05" iyz="-2.22973132e-07" izz="1.25719368e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_spring_body__m0119.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.03216784 -5.56614987e-09 0.008759477" rpy="0 0 0" />
+      <geometry>
+        <box size="0.118411213 0.0119989514 0.0425805449" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_spring_rod">
+    <inertial>
+      <origin xyz="0.121720354 -0.0268472962 0.0171645879" rpy="0 0 0" />
+      <mass value="0.00571954432" />
+      <inertia ixx="1.58555508e-06" ixy="1.22806377e-06" ixz="4.60444038e-07" iyy="1.32074084e-06" iyz="-5.12756618e-07" izz="2.49607865e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_spring_rod__m0054.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.061558041 -4.17748787e-06 0.017222455" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0737180561 0.00599133968 0.0257925466" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_spring_rod">
+    <inertial>
+      <origin xyz="0.062896199 0.00946792748 0.0167833109" rpy="0 0 0" />
+      <mass value="0.00571954432" />
+      <inertia ixx="3.79605074e-07" ixy="6.26639901e-07" ixz="-6.51424171e-07" iyy="2.51824479e-06" iyz="1.76811254e-07" izz="2.5045247e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.371560195 0 0.171893123" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_spring_rod__m0120.STL" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.061662215 -4.05868199e-06 0.016837422" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0738087595 0.0059915185 0.0253577158" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="L_hip_thigh" type="revolute">
+    <origin xyz="-0.0177682701 0.14125471 0.055622639" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="L_thigh" />
+    <axis xyz="-5.71764858e-15 1 -4.24884373e-17" />
+    <limit lower="-3.2" upper="3.2" effort="40" velocity="17.6" />
+    <dynamics damping="0.05" friction="0.01" />
+  </joint>
+  <joint name="L_node_joint" type="revolute">
+    <origin xyz="-0.090906308 0.0387946258 -0.0284560837" rpy="0 0 0" />
+    <parent link="L_thigh" />
+    <child link="L_node" />
+    <axis xyz="-7.70021277e-15 1 6.61745432e-16" />
+    <limit lower="-3.2" upper="3.2" effort="40" velocity="17.6" />
+    <dynamics damping="0.05" friction="0.01" />
+  </joint>
+  <joint name="L_short1_joint" type="revolute">
+    <origin xyz="-0.0370699833 0.0004 0.0423468386" rpy="0 0 0" />
+    <parent link="L_node" />
+    <child link="L_short1" />
+    <axis xyz="5.82984378e-15 -1 -1.69770314e-15" />
+    <limit lower="-3.2" upper="3.2" effort="40" velocity="17.6" />
+    <dynamics damping="0.05" friction="0.01" />
+  </joint>
+  <joint name="L_knee_joint" type="revolute">
+    <origin xyz="-0.0774387068 -4.4408921e-16 -0.0242403676" rpy="0 0 0" />
+    <parent link="L_short1" />
+    <child link="L_shank" />
+    <axis xyz="5.82984378e-15 -1 -1.69770314e-15" />
+    <limit lower="-3.2" upper="3.2" effort="40" velocity="17.6" />
+    <dynamics damping="0.05" friction="0.01" />
+  </joint>
+  <joint name="L_wheel_joint" type="continuous">
+    <origin xyz="0.204889644 0.0381 -0.169117642" rpy="0 0 0" />
+    <parent link="L_shank" />
+    <child link="L_wheel" />
+    <axis xyz="1.26965597e-14 -1 -7.84531808e-16" />
+    <limit effort="3" velocity="50" />
+    <dynamics damping="0.05" friction="0.01" />
+  </joint>
+  <joint name="L_hip_crank" type="revolute">
+    <origin xyz="-0.0177682701 0.14125471 0.055622639" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="L_crank" />
+    <axis xyz="-5.71764858e-15 1 -4.24884373e-17" />
+    <limit lower="-3.2" upper="3.2" effort="40" velocity="17.6" />
+    <dynamics damping="0.05" friction="0.01" />
+  </joint>
+  <joint name="L_short2_joint" type="revolute">
+    <origin xyz="0.085470292 0.0403973129 -0.0420630097" rpy="0 0 0" />
+    <parent link="L_crank" />
+    <child link="L_short2" />
+    <axis xyz="5.59991707e-15 -1 -5.26943649e-16" />
+    <limit lower="-3.2" upper="3.2" effort="40" velocity="17.6" />
+    <dynamics damping="0.05" friction="0.01" />
+  </joint>
+  <joint name="R_hip_thigh" type="revolute">
+    <origin xyz="-0.0177682701 -0.14954529 0.055622639" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="R_thigh" />
+    <axis xyz="3.66373598e-15 -1 2.22529897e-16" />
+    <limit lower="-3.2" upper="3.2" effort="40" velocity="17.6" />
+    <dynamics damping="0.05" friction="0.01" />
+  </joint>
+  <joint name="R_node_joint" type="revolute">
+    <origin xyz="-0.0910807473 -0.0311836044 -0.0278927053" rpy="0 0 0" />
+    <parent link="R_thigh" />
+    <child link="R_node" />
+    <axis xyz="-4.53380126e-15 -1 -1.09400655e-15" />
+    <limit lower="-3.2" upper="3.2" effort="40" velocity="17.6" />
+    <dynamics damping="0.05" friction="0.01" />
+  </joint>
+  <joint name="R_short1_joint" type="revolute">
+    <origin xyz="-0.0368070886 -0.00801102138 0.0425755403" rpy="0 0 0" />
+    <parent link="R_node" />
+    <child link="R_short1" />
+    <axis xyz="-3.44603977e-15 1 8.22690857e-16" />
+    <limit lower="-3.2" upper="3.2" effort="40" velocity="17.6" />
+    <dynamics damping="0.05" friction="0.01" />
+  </joint>
+  <joint name="R_knee_joint2" type="revolute">
+    <origin xyz="-0.0775873032 -2.22044605e-16 -0.0237604527" rpy="0 0 0" />
+    <parent link="R_short1" />
+    <child link="R_shank" />
+    <axis xyz="-3.44603977e-15 1 8.22690857e-16" />
+    <limit lower="-3.2" upper="3.2" effort="40" velocity="17.6" />
+    <dynamics damping="0.05" friction="0.01" />
+  </joint>
+  <joint name="R_wheel_joint" type="continuous">
+    <origin xyz="0.20383865 -0.0381 -0.170382944" rpy="0 0 0" />
+    <parent link="R_shank" />
+    <child link="R_wheel" />
+    <axis xyz="5.4138427e-16 1 -4.90787762e-15" />
+    <limit effort="3" velocity="50" />
+    <dynamics damping="0.05" friction="0.01" />
+  </joint>
+  <joint name="R_hip_crank" type="revolute">
+    <origin xyz="-0.0177682701 -0.14954529 0.055622639" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="R_crank" />
+    <axis xyz="3.66373598e-15 -1 2.22529897e-16" />
+    <limit lower="-3.2" upper="3.2" effort="40" velocity="17.6" />
+    <dynamics damping="0.05" friction="0.01" />
+  </joint>
+  <joint name="R_short2_joint" type="revolute">
+    <origin xyz="0.0852082269 -0.0509973129 -0.0425913802" rpy="0 0 0" />
+    <parent link="R_crank" />
+    <child link="R_short2" />
+    <axis xyz="4.60554757e-15 1 1.45432703e-15" />
+    <limit lower="-3.2" upper="3.2" effort="40" velocity="17.6" />
+    <dynamics damping="0.05" friction="0.01" />
+  </joint>
+  <joint name="L_spring_mount" type="fixed">
+    <origin xyz="0.10545627 -0.0049 -0.06837848" rpy="0 0 0" />
+    <parent link="L_shank" />
+    <child link="L_spring_body" />
+  </joint>
+  <joint name="L_spring_slide" type="prismatic">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="L_spring_body" />
+    <child link="L_spring_rod" />
+    <axis xyz="0.963221852 5.38458167e-15 0.268707395" />
+    <limit lower="-0.40" upper="0.40" effort="400" velocity="1" />
+  </joint>
+  <joint name="R_spring_mount" type="fixed">
+    <origin xyz="0.105030894 0.0054 -0.0690300864" rpy="0 0 0" />
+    <parent link="R_shank" />
+    <child link="R_spring_body" />
+  </joint>
+  <joint name="R_spring_slide" type="prismatic">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="R_spring_body" />
+    <child link="R_spring_rod" />
+    <axis xyz="0.964867052 3.27515792e-15 0.262738599" />
+    <limit lower="-0.40" upper="0.40" effort="400" velocity="1" />
+  </joint>
+  <loop_joint name="L_loop_short2_node" type="spherical">
+    <link1 link="L_short2" xyz="-0.0817550185 -0.009 -0.0488936045" rpy="0 0 0" />
+    <link2 link="L_node" xyz="0.0946215816 -0.00739731289 -0.0625005304" rpy="0 0 0" />
+  </loop_joint>
+  <loop_joint name="R_loop_short2_node" type="spherical">
+    <link1 link="R_short2" xyz="-0.082056169 0.0198137085 -0.0483864932" rpy="0 0 0" />
+    <link2 link="R_node" xyz="0.0942328052 -4.4408921e-16 -0.0630851681" rpy="0 0 0" />
+  </loop_joint>
+  <loop_joint name="L_spring_end" type="spherical">
+    <link1 link="L_spring_rod" xyz="0.0614912595 2.22044605e-16 0.0171540504" rpy="0 0 0" />
+    <link2 link="L_thigh" xyz="-0.0384674682 0.0342946258 -0.0615740424" rpy="0 0 0" />
+  </loop_joint>
+  <loop_joint name="R_spring_end" type="spherical">
+    <link1 link="R_spring_rod" xyz="0.0615962877 3.33066907e-16 0.0167730075" rpy="0 0 0" />
+    <link2 link="R_thigh" xyz="-0.0388479575 -0.0337946258 -0.0613346966" rpy="0 0 0" />
+  </loop_joint>
+</robot>

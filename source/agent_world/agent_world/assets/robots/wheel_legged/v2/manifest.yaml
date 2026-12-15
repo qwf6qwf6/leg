@@ -1,0 +1,118 @@
+schema_version: 1
+profile_id: wheel_legged_v2
+task_prefix: Robotics-WheelLegged-V2
+display_name: 自研轮腿 V2（气弹簧支撑 350N/腿）
+robot_family: wheel_legged
+version: v2
+description: >-
+  从 SolidWorks 总装导出的轮腿机器人（V1 的几何/惯性不变）。4 个髋电机
+  （每腿 thigh + crank）与 2 个 M3508 轮电机主动，另按新车固件 vmc.c 的
+  气弹簧模型给两条腿的弹簧滑动副施加恒定支撑力。
+
+asset:
+  urdf: wheel_legged.urdf
+  usd: usd/wheel_legged.usd
+  mjcf: wheel_legged_mujoco.xml
+  urdf_sha256: c8e2259a48c946d44d2b8453de0d04fc4b540f064366aa66867e4a31515a37f9
+  usd_sha256: 6449df681c688c8710a3f09fcb2fb61e0092b19f34e878aa14952ec1e1da2c77
+  # 交付资产中 visual/collision 与关节坐标系的固定平移差；已由修复脚本扣除
+  geometry_frame_fix: [0.371560195, 0.0, -0.171893123]
+
+model:
+  base_link: base_link
+  expected_rigid_bodies: 19
+  expected_runtime_joints: 16
+  expected_usd_joints: 22
+  expected_loop_joints: 4
+  total_mass: 10.0035
+  wheel_radius: 0.068
+  wheel_track: 0.445345
+  # V2 在 350 N/腿气弹簧支撑、零髋目标时的平衡高度；V1 的无弹簧零位高度为 0.1918 m
+  stand_height: 0.223
+  initial_base_height: 0.23
+  min_base_height: 0.13
+  max_tilt_rad: 0.55
+
+# V2 在 V1 的 25 维观测后追加 base 线速度(3)和 base 高度(1)，共 29 维。
+observation:
+  base_lin_vel: true
+  base_height: true
+
+action:
+  # 语义动作顺序固定为：4 个髋（位置）+ 2 个轮（速度）
+  # sign 把原始关节量映射到“正向物理旋转”；左髋 +Y、右髋 -Y，左轮 -Y、右轮 +Y
+  hip:
+    - joint: L_hip_thigh
+      sign: 1.0
+      default: 0.0
+      lower: -3.2
+      upper: 3.2
+    - joint: L_hip_crank
+      sign: 1.0
+      default: 0.0
+      lower: -3.2
+      upper: 3.2
+    - joint: R_hip_thigh
+      sign: -1.0
+      default: 0.0
+      lower: -3.2
+      upper: 3.2
+    - joint: R_hip_crank
+      sign: -1.0
+      default: 0.0
+      lower: -3.2
+      upper: 3.2
+  wheel:
+    - joint: L_wheel_joint
+      sign: -1.0
+      default: 0.0
+    - joint: R_wheel_joint
+      sign: 1.0
+      default: 0.0
+  hip_action_scale: 0.50
+  wheel_velocity_scale: 30.0
+
+actuators:
+  hip:
+    stiffness: 80.0
+    damping: 4.0
+    effort_limit: 40.0
+    velocity_limit: 17.6
+    armature: 0.0158
+  wheel:
+    stiffness: 0.0
+    damping: 0.5
+    effort_limit: 3.0
+    velocity_limit: 50.0
+    armature: 0.0
+
+# 每腿一个气弹簧；这些关节不是策略动作，由环境按清单施加常力。
+# 数值来自新车固件 leg_ac6/My_Code/Chassis_Code/src/vmc.c 中当前生效的
+# gas_springs.F=350N（每条腿）；同文件的线性曲线注释 (0.23m→0N, 0.15m→350N)
+# 与 SCUT 的 spring actuator 用法可供后续标定后升级。
+spring:
+  joints: [L_spring_slide, R_spring_slide]
+  mode: constant
+  force: 350.0
+  actuator:
+    stiffness: 0.0
+    damping: 0.0
+    effort_limit: 1000.0
+    velocity_limit: 50.0
+    armature: 0.0001
+
+commands:
+  vx_range: [-0.8, 0.8]
+  wz_range: [-1.2, 1.2]
+  height_range: [0.20, 0.24]
+  scale_init: 0.3
+  ramp_steps: 48000
+
+notes:
+  - 气弹簧为恒力模式：每条腿 350 N，方向使弹簧伸长；实测可使 base 从
+    0.145 m 抬到约 0.223 m，轮心落到 0.068 m 接地。
+  - 气弹簧线性曲线（0.23 m 0 N、0.15 m 350 N）在固件中目前被注释，待实车
+    标定后再升级为按行程的力曲线。
+  - 关节限位 ±3.2 rad 与弹簧行程 ±0.40 m 是交付方给的占位值。
+  - 交付 CAD 的部分惯量/质心数据疑似受子装配体坐标变换影响，尤其 R_shank；
+    当前先保留源数据，训练前需要进一步核验。

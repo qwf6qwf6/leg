@@ -61,20 +61,20 @@ source/agent_tasks/agent_tasks/direct/wheel_legged/
 
 ### 2.1 复制一个新版本
 
-推荐先复制 v1，再在新目录中改；不要原地覆盖 v1。
+推荐先复制当前最新版本（当前为 V2），再在新目录中改；不要原地覆盖已有版本。
 
 ```bash
 cd "$REPO"
 /home/user/桌面/leg/isaac51/venv/bin/python tools/modeling/new_model_version.py \
-  --source source/agent_world/agent_world/assets/robots/wheel_legged/v1 \
-  --name v2
+  --source source/agent_world/agent_world/assets/robots/wheel_legged/v2 \
+  --name v3
 ```
 
 脚本会复制目录，并把 `profile_id`、`task_prefix`、`version` 改成唯一值：
 
 ```text
-wheel_legged_v2
-Robotics-WheelLegged-V2
+wheel_legged_v3
+Robotics-WheelLegged-V3
 ```
 
 复制的资产哈希仍与旧资产相同，所以先不改模型时包是有效的；替换资产后再
@@ -82,14 +82,14 @@ Robotics-WheelLegged-V2
 
 ### 2.2 替换 CAD 导出
 
-用新 URDF、`meshes/`、MJCF 替换 v2 中同名文件。如果新旧 URDF 的文件名不同，
+用新 URDF、`meshes/`、MJCF 替换 v3 中同名文件。如果新旧 URDF 的文件名不同，
 同时更新 `manifest.yaml` 的 `asset.urdf` / `asset.usd` / `asset.mjcf`。
 
 ### 2.3 修复几何帧（仅当交付导出仍带有该固定偏移时）
 
 ```bash
 "$PY" tools/modeling/fix_wheel_legged_frames.py --asset-dir \
-  source/agent_world/agent_world/assets/robots/wheel_legged/v2
+  source/agent_world/agent_world/assets/robots/wheel_legged/v3
 ```
 
 脚本会检测轮碰撞体是否已经在轮心；已修复则跳过。它只为这个已知的
@@ -103,8 +103,8 @@ Robotics-WheelLegged-V2
 cd "$ISAACLAB"
 env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   scripts/tools/convert_urdf.py \
-  "$REPO/source/agent_world/agent_world/assets/robots/wheel_legged/v2/wheel_legged.urdf" \
-  "$REPO/source/agent_world/agent_world/assets/robots/wheel_legged/v2/usd/wheel_legged.usd" \
+  "$REPO/source/agent_world/agent_world/assets/robots/wheel_legged/v3/wheel_legged.urdf" \
+  "$REPO/source/agent_world/agent_world/assets/robots/wheel_legged/v3/usd/wheel_legged.usd" \
   --headless --joint-stiffness 0.0 --joint-damping 0.05 --joint-target-type none
 ```
 
@@ -116,9 +116,9 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 ```bash
 cd "$REPO"
 "$PY" tools/modeling/update_manifest_hashes.py --bundle \
-  source/agent_world/agent_world/assets/robots/wheel_legged/v2
+  source/agent_world/agent_world/assets/robots/wheel_legged/v3
 "$PY" tools/modeling/validate_bundle.py --bundle \
-  source/agent_world/agent_world/assets/robots/wheel_legged/v2
+  source/agent_world/agent_world/assets/robots/wheel_legged/v3
 ```
 
 静态校验检查哈希、拓扑、关节名、总质量、闭环残差、轮碰撞体对齐和明显
@@ -130,7 +130,7 @@ cd "$REPO"
 ```bash
 cd "$REPO"
 env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
-  tools/validation/isaac_env_smoke.py --profile wheel_legged_v2 \
+  tools/validation/isaac_env_smoke.py --profile wheel_legged_v3 \
   --num_envs 16 --steps 200 --action-mode zero --command-scale 0.0 --headless
 ```
 
@@ -138,24 +138,45 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 
 ```bash
 env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
-  tools/validation/isaac_env_smoke.py --profile wheel_legged_v2 \
+  tools/validation/isaac_env_smoke.py --profile wheel_legged_v3 \
   --num_envs 256 --steps 100 --action-mode random --headless
 ```
 
-若零动作、零指令下出现终止，不要开始训练；先查初始姿态、碰撞和惯量。
-随机动作下出现少量终止并自动重置是正常的。
+对无气弹簧的版本（如 V1），零动作、零指令下若出现终止，先查初始姿态、
+碰撞和惯量，不要直接开始训练。对带气弹簧的版本（当前 V2，以及从 V2 复制
+的 V3 示例），零动作没有主动平衡时会摔倒，`isaac_env_smoke.py` 会自动跳过
+这个终止断言；这不能作为“模型坏了”的判据，需要先训练出平衡策略。随机动作
+下出现少量终止并自动重置是正常的。
 
 ### 2.7 短训/回放，然后提交
 
 ```bash
 env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   scripts/rsl_rl/train_compat.py \
-  --task Robotics-WheelLegged-V2-Flat-v0 --num_envs 256 --headless --max_iterations 300
+  --task Robotics-WheelLegged-V3-Flat-v0 --num_envs 256 --headless --max_iterations 300
 ```
 
 用新任务名做一次短训，确认回合长度和奖励有变化后，再把改版资产、清单和
 验证结果 commit/push。需要保留旧权重时，让旧版本留在旧目录；checkpoint
 guard 会根据指纹拒绝跨版本加载。
+
+### 2.8 气弹簧与观测扩展（当前 V2）
+
+- 可选的 `spring` 段把气弹簧关节从“纯被动滑动副”变为受力滑动副：
+  `joints` 列出 prismatic 关节，`mode: constant`、`force` 为每条腿的恒力，
+  `actuator` 给出 spring 执行器参数。环境会创建独立的 spring actuator 组，
+  每步对该组写入 effort target；它不是 6 维策略动作，不会被动作向量控制。
+  若固件启用了按行程变化的力曲线，应先把 `SpringSpec`/环境施力从 constant
+  扩展为对应模式，并同步更新清单与指纹。
+- 可选的 `observation` 段决定策略输入是否追加 base 线速度和 base 实际高度。
+  V1 不含该段，保持 25 维和旧指纹；V2 打开两项，追加 3 维线速度（×0.5）
+  与 1 维高度，共 29 维。改动观测布局会改变指纹，不能跨版本加载权重。
+- 当前 V2 的 spring 值为新车固件 `leg_ac6/My_Code/Chassis_Code/src/vmc.c`
+  中生效的 `F=350N`/腿；其线性曲线注释（0.23 m→0 N、0.15 m→350 N）和
+  实车标定仍是后续升级项。V2 训练高度区间为 [0.20, 0.24] m；这是按
+  350 N 常力支撑后的平衡高度定的，不是 CAD 零位高度。
+- 从 V2 复制出的 V3 会继承 spring 和 29 维观测；如果新机器人/新训练任务
+  不需要它们，应在 V3 清单中显式删除或关闭，避免继承错误的物理假设。
 
 ## 3. 切换模型与回放
 
@@ -225,9 +246,12 @@ agent_world.robots.checkpoint.validate_checkpoint_for_task
 3. 与当前任务的 profile/fingerprint 比较；不一致或缺少元数据时拒绝加载。
 
 `model_fingerprint` 包含 profile id/version、URDF/USD 哈希以及动作关节/
-分组/符号/默认位。**修改模型资产或动作映射会改变指纹**；只调奖励、指令
-范围、PD 增益等训练配置不会改变指纹，但这类改动应按项目版本管理习惯
-记录，必要时也要开新 profile 版本。
+分组/符号/默认位。从 V2 起，气弹簧参数（关节、模式、力、执行器参数）和
+观测扩展标志（base 线速度、base 高度）也进入指纹。**修改模型资产、动作
+映射或这些输入会改变指纹**；只调奖励、指令范围、髋/轮 PD 增益等训练配置
+不会改变指纹，但这类改动应按项目版本管理习惯记录，必要时也要开新 profile
+版本。V1 不含 spring/observation 段，原指纹保持不变；V2 与 V1 的权重
+会互相拒绝加载。
 
 校验失败时训练/回放脚本会打印错误并返回非零退出码。单独检查：
 

@@ -165,6 +165,21 @@ def validate(bundle_dir: Path, strict_warnings: bool = False) -> Report:
             axis = _floats(joint.find("axis").get("xyz"))
             axis = axis / max(float(np.linalg.norm(axis)), 1e-12)
             report.note(f"action_joint {joint_name}: axis={np.round(axis, 4)}")
+    if profile.spring is not None:
+        for joint_name in profile.spring.joints:
+            joint = joints.get(joint_name)
+            if joint is None:
+                report.fail(f"spring joint {joint_name} not in URDF")
+            elif joint.get("type") != "prismatic":
+                report.fail(
+                    f"spring joint {joint_name} must be prismatic, got {joint.get('type')}"
+                )
+            elif joint.find("axis") is None:
+                report.fail(f"spring joint {joint_name} has no axis")
+        report.note(
+            f"spring joints={list(profile.spring.joints)} "
+            f"mode={profile.spring.mode} force={profile.spring.force} N/joint"
+        )
 
     # Mass, mesh references and inertial matrices.
     total_mass = 0.0

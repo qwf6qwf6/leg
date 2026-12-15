@@ -41,6 +41,22 @@ class ActuatorSpec:
 
 
 @dataclass(frozen=True)
+class SpringSpec:
+    """Passive gas-spring force applied to a set of prismatic joints.
+
+    ``mode == "constant"`` means each listed joint receives ``force`` newtons
+    continuously.  This mirrors the active model in the new robot's firmware
+    (``vmc.c``), where each leg uses a 350 N gas spring.  The force is not a
+    policy action and therefore never appears in the action vector.
+    """
+
+    joints: tuple[str, ...]
+    mode: str
+    force: float
+    actuator: ActuatorSpec
+
+
+@dataclass(frozen=True)
 class CommandSpec:
     """Command ranges and curriculum schedule for the flat-ground task."""
 
@@ -71,6 +87,9 @@ class RobotProfile:
     wheel_joints: tuple[ActionJointSpec, ...]
     hip_actuator: ActuatorSpec
     wheel_actuator: ActuatorSpec
+    spring: SpringSpec | None
+    observe_base_lin_vel: bool
+    observe_base_height: bool
     commands: CommandSpec
     hip_action_scale: float
     wheel_velocity_scale: float
@@ -105,6 +124,10 @@ class RobotProfile:
         return tuple(j.joint for j in self.wheel_joints)
 
     @property
+    def spring_joint_names(self) -> tuple[str, ...]:
+        return () if self.spring is None else self.spring.joints
+
+    @property
     def action_signs(self) -> tuple[float, ...]:
         return tuple(j.sign for j in self.action_joints)
 
@@ -134,6 +157,28 @@ class RobotProfile:
                 for j in self.action_joints
             ],
         }
+        if self.spring is not None:
+            # Only include the key when a spring is present so profiles that
+            # predate spring support keep their original fingerprint.
+            payload["spring"] = {
+                "joints": list(self.spring.joints),
+                "mode": self.spring.mode,
+                "force": self.spring.force,
+                "actuator": {
+                    "stiffness": self.spring.actuator.stiffness,
+                    "damping": self.spring.actuator.damping,
+                    "effort_limit": self.spring.actuator.effort_limit,
+                    "velocity_limit": self.spring.actuator.velocity_limit,
+                    "armature": self.spring.actuator.armature,
+                },
+            }
+        if self.observe_base_lin_vel or self.observe_base_height:
+            # Observation layout is part of the policy interface.  Legacy V1
+            # profiles keep their original 25-D fingerprint.
+            payload["observation"] = {
+                "base_lin_vel": self.observe_base_lin_vel,
+                "base_height": self.observe_base_height,
+            }
         blob = json.dumps(payload, sort_keys=True, ensure_ascii=True).encode("utf-8")
         return hashlib.sha256(blob).hexdigest()
 
@@ -153,6 +198,12 @@ class RobotProfile:
             raise ProfileError(f"{self.profile_id}: duplicate action joints {names}")
         if any(j.sign not in (-1.0, 1.0) for j in self.action_joints):
             raise ProfileError(f"{self.profile_id}: action signs must be +1 or -1")
+        if self.spring is not None:
+            overlap = set(self.spring.joints) & set(names)
+            if overlap:
+                raise ProfileError(
+                    f"{self.profile_id}: spring joints must not be policy actions: {sorted(overlap)}"
+                )
 
 
 def sha256_file(path: Path) -> str:
@@ -260,6 +311,45 @@ def profile_from_manifest(manifest: dict[str, Any], bundle_dir: Path) -> RobotPr
     if not hip_joints or not wheel_joints:
         raise ProfileError(f"{profile_id}: action.hip and action.wheel must not be empty")
 
+    spring_entry = manifest.get("spring")
+    spring_spec: SpringSpec | None = None
+    if spring_entry is not None:
+        if not isinstance(spring_entry, dict):
+            raise ProfileError(f"{profile_id}: spring must be a mapping")
+        spring_joints = tuple(str(j) for j in _require(spring_entry, "joints", "spring"))
+        if not spring_joints:
+            raise ProfileError(f"{profile_id}: spring.joints must not be empty")
+        if len(set(spring_joints)) != len(spring_joints):
+            raise ProfileError(f"{profile_id}: duplicate spring joints {spring_joints}")
+        spring_mode = str(spring_entry.get("mode", "constant"))
+        if spring_mode != "constant":
+            raise ProfileError(
+                f"{profile_id}: unsupported spring.mode={spring_mode!r}; only 'constant' is implemented"
+            )
+        spring_force = float(_require(spring_entry, "force", "spring"))
+        if spring_force < 0.0:
+            raise ProfileError(f"{profile_id}: spring.force must be non-negative")
+        spring_actuator = _actuator(
+            _require(spring_entry, "actuator", "spring"), "spring", profile_id
+        )
+        if spring_force > spring_actuator.effort_limit:
+            raise ProfileError(
+                f"{profile_id}: spring.force={spring_force} exceeds spring actuator "
+                f"effort_limit={spring_actuator.effort_limit}"
+            )
+        spring_spec = SpringSpec(
+            joints=spring_joints,
+            mode=spring_mode,
+            force=spring_force,
+            actuator=spring_actuator,
+        )
+
+    observation_entry = manifest.get("observation", {})
+    if not isinstance(observation_entry, dict):
+        raise ProfileError(f"{profile_id}: observation must be a mapping")
+    observe_base_lin_vel = bool(observation_entry.get("base_lin_vel", False))
+    observe_base_height = bool(observation_entry.get("base_height", False))
+
     task_prefix = str(_require(manifest, "task_prefix", "root"))
     if not task_prefix:
         raise ProfileError(f"{profile_id}: task_prefix must not be empty")
@@ -281,6 +371,9 @@ def profile_from_manifest(manifest: dict[str, Any], bundle_dir: Path) -> RobotPr
         wheel_joints=wheel_joints,
         hip_actuator=_actuator(_require(actuators, "hip", "actuators"), "hip", profile_id),
         wheel_actuator=_actuator(_require(actuators, "wheel", "actuators"), "wheel", profile_id),
+        spring=spring_spec,
+        observe_base_lin_vel=observe_base_lin_vel,
+        observe_base_height=observe_base_height,
         commands=CommandSpec(
             vx_range=_float_pair(_require(commands, "vx_range", "commands"), "vx_range"),
             wz_range=_float_pair(_require(commands, "wz_range", "commands"), "wz_range"),

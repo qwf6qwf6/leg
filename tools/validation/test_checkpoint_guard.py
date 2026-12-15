@@ -73,7 +73,37 @@ def main() -> int:
         # Legacy SCUT tasks do not belong to a managed profile and are skipped.
         assert validate_checkpoint_for_task("Robotics-Wheelbipe-V14-Flat-Play-v0", checkpoint) is None
 
-    print("RESULT: PASS (checkpoint guard positive/mismatch/missing/legacy cases)")
+    # V2 changes the dynamics (gas-spring support) without changing URDF/USD,
+    # so its fingerprint must differ from V1 and checkpoints must not cross.
+    profile_v2 = load_profile("wheel_legged_v2")
+    assert profile_v2.fingerprint != profile.fingerprint
+    task_v2 = f"{profile_v2.task_prefix}-Flat-Play-v0"
+    with tempfile.TemporaryDirectory(prefix="wl_guard_test_v2_") as tmp:
+        run = Path(tmp) / "run"
+        checkpoint = run / "model_1.pt"
+        run.mkdir(parents=True)
+        checkpoint.write_bytes(b"dummy")
+        _write_meta(run, profile_v2.profile_id, profile_v2.fingerprint)
+        verified = validate_checkpoint_for_task(task_v2, checkpoint)
+        assert verified is not None and verified.profile_id == profile_v2.profile_id
+
+        _write_meta(run, profile.profile_id, profile.fingerprint)
+        try:
+            validate_checkpoint_for_task(task_v2, checkpoint)
+        except CheckpointModelMismatch:
+            pass
+        else:
+            raise AssertionError("V1 checkpoint was accepted by the V2 task")
+
+        _write_meta(run, profile_v2.profile_id, profile_v2.fingerprint)
+        try:
+            validate_checkpoint_for_task(task, checkpoint)
+        except CheckpointModelMismatch:
+            pass
+        else:
+            raise AssertionError("V2 checkpoint was accepted by the V1 task")
+
+    print("RESULT: PASS (checkpoint guard positive/mismatch/missing/legacy/v1-v2 cases)")
     return 0
 
 

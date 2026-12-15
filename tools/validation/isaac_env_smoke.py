@@ -83,6 +83,19 @@ def main() -> int:
         f"hip_ids={env.hip_ids} wheel_ids={env.wheel_ids} "
         f"action_joints={list(env.profile.action_joint_names)}"
     )
+    spring_ids = list(getattr(env, "spring_ids", []))
+    if profile is not None and profile.spring is not None:
+        print(
+            f"[smoke] spring_joints={list(profile.spring_joint_names)} "
+            f"spring_ids={spring_ids} mode={profile.spring.mode} "
+            f"force={profile.spring.force} N/joint"
+        )
+        assert len(spring_ids) == len(profile.spring_joint_names), "spring joints were not resolved"
+        assert env.spring_force is not None, "spring force buffer was not created"
+        assert torch.allclose(
+            env.spring_force,
+            torch.full_like(env.spring_force, float(profile.spring.force)),
+        ), "spring force buffer does not match the manifest"
     if profile is not None:
         expected_joints = int(profile.expected_runtime_joints)
         expected_bodies = int(profile.expected_rigid_bodies)
@@ -155,9 +168,15 @@ def main() -> int:
         f"terminations={terminations} timeouts={timeouts} nonfinite={nan_count} "
         f"height=[{min_height:.3f},{max_height:.3f}] max_tilt={max_tilt:.3f}"
     )
-    # In zero-action, zero-command mode the delivered model settles without
-    # falling; this is the regression expectation used during validation.
-    if args_cli.action_mode == "zero" and args_cli.command_scale == 0.0:
+    # In zero-action, zero-command mode the springless V1 model settles
+    # without falling.  A gas-spring profile (V2) intentionally stands on the
+    # springs and needs a learned balancer, so its zero-action smoke is allowed
+    # to terminate and must not inherit the V1 stability assertion.
+    if (
+        args_cli.action_mode == "zero"
+        and args_cli.command_scale == 0.0
+        and getattr(env, "spring_force", None) is None
+    ):
         assert terminations == 0, "zero-action stability test terminated an environment"
     assert nan_count == 0, "non-finite state/observation appeared during smoke test"
     print("[smoke] PASS")

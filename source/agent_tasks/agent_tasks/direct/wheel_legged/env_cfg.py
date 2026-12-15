@@ -20,7 +20,7 @@ def build_articulation_cfg(profile: RobotProfile) -> ArticulationCfg:
     """Create the Isaac Lab articulation config for one profile."""
     hip = profile.hip_actuator
     wheel = profile.wheel_actuator
-    return ArticulationCfg(
+    cfg = ArticulationCfg(
         prim_path="/World/envs/env_.*/Robot",
         spawn=sim_utils.UsdFileCfg(
             usd_path=str(profile.usd_path),
@@ -62,6 +62,20 @@ def build_articulation_cfg(profile: RobotProfile) -> ArticulationCfg:
             ),
         },
     )
+    if profile.spring is not None:
+        # Passive gas springs still need an actuator entry so Isaac Lab writes
+        # the effort target to PhysX.  They are not part of the action vector:
+        # the environment sets their targets from the manifest every step.
+        spring = profile.spring
+        cfg.actuators["spring"] = IdealPDActuatorCfg(
+            joint_names_expr=list(spring.joints),
+            stiffness=spring.actuator.stiffness,
+            damping=spring.actuator.damping,
+            effort_limit=spring.actuator.effort_limit,
+            velocity_limit=spring.actuator.velocity_limit,
+            armature=spring.actuator.armature,
+        )
+    return cfg
 
 
 @configclass
