@@ -1,5 +1,12 @@
 # wheeled-legged_RL
 
+> 本仓库 `main` 分支保存电脑本地可直接运行的华南虎 V14 训练基线，26k 平地权重见
+> `pretrained/wheelbipe_v14_flat_26k/`。新车 `wheel_legged` 的模型接入与验证在
+> `work/wheel-legged` 分支进行，未混入本分支代码。
+>
+> 远端仓库原有的 AGPL-3.0 许可证保留在根 `LICENSE`；SCUT 原始工程的 MIT
+> 许可证保留在 `LICENSE-SCUT`。
+
 26 赛季轮腿步兵强化学习训练仓库。基于 **Isaac Sim + Isaac Lab + RSL-RL** 的轮腿（wheelbipe）机器人强化学习训练代码。
 
 包含：
@@ -226,7 +233,8 @@ wheeled-legged_RL/
 ├── pretrained/                      # 预训练模型权重
 ├── logs/                            # 训练日志、checkpoint、导出模型
 ├── THIRD_PARTY_NOTICES.md           # 第三方代码许可声明
-└── LICENSE                          # MIT 许可证
+├── LICENSE                          # 仓库根级 AGPL-3.0 许可证（远端原有）
+└── LICENSE-SCUT                     # SCUT 原始工程 MIT 许可证
 ```
 
 | 目录 / 文件 | 用途 |
