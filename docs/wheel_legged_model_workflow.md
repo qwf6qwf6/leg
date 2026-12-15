@@ -197,7 +197,7 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 ```
 
 切换版本时选旧 profile 的任务和旧权重即可。`main` 同时包含华南虎 V14 任务
-和自研轮腿 v1 任务；纯华南虎 V14 基线保存在 `scut-v14-baseline` 分支和
+和自研轮腿 v1/v2 任务；纯华南虎 V14 基线保存在 `scut-v14-baseline` 分支和
 `baseline-scut-v14-runnable` 标签中，可随时对照。
 
 ## 4. 训练、续训与回放
@@ -236,6 +236,15 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 **重要**：在 `--resume_training` 路径下，`--max_iterations` 是“额外再训练
 多少次”，不是目标总迭代数。验证时从 299 续训、`--max_iterations 303`
 实际跑了迭代 300–602。日志会新建一个带配置的目录。
+
+自研轮腿环境实现了 SCUT V14 同款的 `set_training_progress` 续训钩子：
+`train_compat.py` 会把 runner 当前迭代传给环境，指令课程从该迭代对应的
+env-step 位置继续，不会在续训时从 `scale_init` 重新爬升。若训练被中断，
+从最近的 500 轮 checkpoint 用 `--resume_training` 继续，并在日志里确认
+`Learning iteration` 从该轮之后开始。注意 `rsl_rl` 的
+`init_at_random_ep_len=True` 会让续训最初约 42 轮的平均回合长度偏低，
+判断策略是否加载成功应看每步奖励（正常约 3.5–4）而不是首轮回合长度；
+V2 的中途 checkpoint 无头评测可进一步验证权重。
 
 回放时 `play_compat.py` 会在 `env.reset()` 后进入实际循环，结束时打印
 `[INFO] Playback finished: steps=N`。`--max_steps` 用于无人值守验证。

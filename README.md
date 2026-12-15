@@ -18,7 +18,8 @@
 包含：
 
 - **任务**：Wheelbipe V14 系列平地 / 粗糙地形任务（含 Play 配置）
-- **自研轮腿模型**：版本化 `wheel_legged` 模型包、6 维动作 / 25 维观测的独立平地任务、模型指纹权重防错
+- **自研轮腿模型**：版本化 `wheel_legged` 模型包、6 维动作的独立平地任务、
+  模型指纹权重防错；V2 加入按固件的气弹簧支撑和 29 维观测（含 base 线速度/高度）
 - **算法**：普通 PPO、[DreamWaQ](https://github.com/Manaro-Alpha/DreamWaQ)、HIMLoco（HIM）、NP3O（BarlowTwins）
 - **状态机**：腾空-落地状态机（airborne / jump_takeoff / step_up / stair）、小陀螺平移模式
 - **脚本**：训练、play（键盘控制 / 实时可视化 / 速度轨迹录制）、环境列表
@@ -186,10 +187,14 @@ python scripts/utils/export_velocity_trace_html.py \
 | `Robotics-Wheelbipe-V14-Flat-NP3OBarlow-Play-v0` | 平地 NP3O Play |
 | `Robotics-WheelLegged-V1-Flat-v0` | 自研轮腿 v1 平地 PPO（4 髋 + 2 轮） |
 | `Robotics-WheelLegged-V1-Flat-Play-v0` | 自研轮腿 v1 平地 Play |
+| `Robotics-WheelLegged-V2-Flat-v0` | 自研轮腿 v2 平地 PPO（气弹簧 350 N/腿、29 维观测） |
+| `Robotics-WheelLegged-V2-Flat-Play-v0` | 自研轮腿 v2 平地 Play |
 
 自研轮腿任务由 `source/agent_world/agent_world/assets/robots/` 下的有效模型包
 自动注册，不需要修改 `agent_tasks`；模型包和流程见
 [`docs/wheel_legged_model_workflow.md`](docs/wheel_legged_model_workflow.md)。
+V1 保留无气弹簧行为和 25 维观测；V2 使用同一套 URDF/USD 几何，但加入
+350 N/腿的气弹簧支撑、29 维观测和新的高度区间，两者权重不能混用。
 
 ## Algorithms
 
