@@ -121,6 +121,7 @@ from rsl_rl.runners import *  # noqa: F401
 from agent_rl.rsl_rl.runners import *  # noqa: F401
 import agent_world  # noqa: F401
 import agent_tasks  # noqa: F401
+from agent_world.robots.checkpoint import CheckpointModelMismatch, validate_checkpoint_for_task
 from agent_rl.rsl_rl.modules import ActorCriticExt
 from agent_rl.rsl_rl.runners.on_constraint_policy_runner import OnConstraintPolicyRunner
 from agent_rl.rsl_rl.runners.on_policy_runner_dreamwaq import OnPolicyDreamWaqRunner
@@ -444,6 +445,13 @@ def main():
     runner = runner_class(env, agent_cfg.to_dict(), log_dir=None, device=agent_cfg.device)
     # load previously trained model
     print(f"[INFO]: Loading model checkpoint from: {resume_path}")
+    try:
+        validate_checkpoint_for_task(args_cli.task, resume_path)
+    except CheckpointModelMismatch as exc:
+        print(f"[ERROR]: {exc}", flush=True)
+        # Kit swallows normal exceptions/SystemExit and exits 0; use a hard
+        # exit so automated callers can detect a rejected checkpoint.
+        os._exit(1)
     runner.load(resume_path)
 
     # obtain the trained policy for inference

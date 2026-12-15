@@ -94,6 +94,7 @@ from rsl_rl.runners import *  # noqa: F401
 from agent_rl.rsl_rl.runners import *  # noqa: F401
 import agent_world  # noqa: F401
 import agent_tasks  # noqa: F401
+from agent_world.robots.checkpoint import CheckpointModelMismatch, validate_checkpoint_for_task
 
 torch.backends.cuda.matmul.allow_tf32 = True
 torch.backends.cudnn.allow_tf32 = True
@@ -247,6 +248,13 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     if args_cli.checkpoint is not None:
         resume_path = os.path.abspath(args_cli.checkpoint)
         print(f"[INFO]: Loading model checkpoint from: {resume_path}")
+        try:
+            validate_checkpoint_for_task(args_cli.task, resume_path)
+        except CheckpointModelMismatch as exc:
+            print(f"[ERROR]: {exc}", flush=True)
+            # Kit swallows normal exceptions/SystemExit and exits 0; use a
+            # hard exit so automated callers can detect a rejected checkpoint.
+            os._exit(1)
         if args_cli.resume_training:
             # True continuation: restore optimizer/iteration and continue from the next iteration index.
             load_signature = inspect.signature(runner.load)
