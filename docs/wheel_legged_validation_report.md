@@ -199,7 +199,8 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 - `play_compat.py --remote_control` 会启动 token 保护的 HTTP 页面；手机端
   采用点按保持命令（前进/后退/左/右可组合，停止归零，高度步进 0.01 m），
   页面同时显示命令和实际 base 速度。远程命令经过与键盘相同的训练范围
-  限幅，并接入相机跟随、CSV 记录和视口实时轨迹。
+  限幅，并接入相机跟随、CSV 记录和视口实时轨迹；页面还用 canvas 显示
+  实际 base 的简单 XY 轨迹（起点、当前点），服务端提供 `/api/trajectory`。
 - 通过 localtunnel 暴露端口后，带 `bypass-tunnel-reminder` 请求头的公网
   测试通过：页面可读、`forward` 把命令置为 `vx=0.8`，2.5 秒后 base 位置
   和实际速度发生变化；再发 `left` 后指令为 `vx=0.8, wz=1.2`，实际

@@ -65,6 +65,12 @@ PAGE_HTML = r"""<!doctype html>
     .height-center { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #10181e; border-radius: 12px; padding: 5px; }
     .height-center .value { font-size: 17px; }
     button.reset { display: block; width: calc(100% - 4px); margin: 10px 2px 0; min-height: 54px; font-size: 16px; background: #1b2b34; }
+    .plot-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 6px; }
+    .plot-legend { display: flex; align-items: center; gap: 4px; color: #7d98aa; font-size: 11px; white-space: nowrap; }
+    .plot-legend .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-left: 5px; }
+    .plot-legend .dot.start { background: #4ee0a0; }
+    .plot-legend .dot.end { background: #ff5c6c; }
+    canvas#xyplot { display: block; width: 100%; height: 230px; background: #10181e; border-radius: 10px; }
     footer { color: #91a7b6; font-size: 12px; line-height: 1.55; padding: 14px 8px 0; }
     footer b { color: #d7e6ef; }
     @media (max-width: 380px) {
@@ -93,6 +99,14 @@ PAGE_HTML = r"""<!doctype html>
       <div class="metric"><div class="label">实际高度</div><div class="value"><span id="act_height">—</span><small>m</small></div></div>
     </div>
     <div class="label" style="margin:10px 2px 0">世界坐标 x / y：<span id="act_pos">—</span></div>
+  </section>
+
+  <section class="card" aria-label="实际移动轨迹">
+    <div class="plot-head">
+      <div class="label">实际移动轨迹 (XY, m)</div>
+      <div class="plot-legend"><span class="dot start"></span>起点<span class="dot end"></span>当前</div>
+    </div>
+    <canvas id="xyplot" aria-label="机器人实际 XY 轨迹"></canvas>
   </section>
 
   <section class="pad" aria-label="移动控制">
@@ -127,6 +141,8 @@ PAGE_HTML = r"""<!doctype html>
       const conn = $('conn');
       const buttons = Array.from(document.querySelectorAll('button[data-action]'));
       let polling = false;
+      let trailPolling = false;
+      let trail = [];
 
       function fmt(value, digits) {
         if (value === null || value === undefined) return '—';
@@ -166,6 +182,116 @@ PAGE_HTML = r"""<!doctype html>
         if (!response.ok) throw new Error('HTTP ' + response.status);
         return await response.json();
       }
+      const canvas = $('xyplot');
+      const ctx = canvas.getContext('2d');
+      let plotWidth = 0;
+      let plotHeight = 0;
+      let plotDpr = 1;
+      function resizePlot() {
+        if (!ctx) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        plotDpr = window.devicePixelRatio || 1;
+        plotWidth = rect.width;
+        plotHeight = rect.height;
+        const pixelWidth = Math.round(plotWidth * plotDpr);
+        const pixelHeight = Math.round(plotHeight * plotDpr);
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+          canvas.width = pixelWidth;
+          canvas.height = pixelHeight;
+        }
+        drawTrail();
+      }
+      function drawTrail() {
+        if (!ctx || !plotWidth || !plotHeight) return;
+        ctx.setTransform(plotDpr, 0, 0, plotDpr, 0, 0);
+        ctx.clearRect(0, 0, plotWidth, plotHeight);
+        ctx.fillStyle = '#10181e';
+        ctx.fillRect(0, 0, plotWidth, plotHeight);
+        ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        const valid = [];
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const p of trail) {
+          const px = Number(p[0]);
+          const py = Number(p[1]);
+          if (!Number.isFinite(px) || !Number.isFinite(py)) continue;
+          valid.push([px, py]);
+          if (px < minX) minX = px;
+          if (px > maxX) maxX = px;
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+        }
+        if (valid.length === 0) {
+          ctx.fillStyle = '#7d98aa';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('等待机器人移动…', plotWidth / 2, plotHeight / 2);
+          return;
+        }
+        const pad = 24;
+        const plotW = Math.max(1, plotWidth - pad * 2);
+        const plotH = Math.max(1, plotHeight - pad * 2);
+        const spanX = Math.max(maxX - minX, 0.1);
+        const spanY = Math.max(maxY - minY, 0.1);
+        const scale = Math.min(plotW / spanX, plotH / spanY);
+        const usedW = spanX * scale;
+        const usedH = spanY * scale;
+        const originX = pad + (plotW - usedW) / 2 - minX * scale;
+        const originY = pad + (plotH - usedH) / 2 + maxY * scale;
+        const mapX = (x) => originX + x * scale;
+        const mapY = (y) => originY - y * scale;
+
+        ctx.strokeStyle = '#21313c';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const gx = pad + (plotW * i) / 4;
+          const gy = pad + (plotH * i) / 4;
+          ctx.beginPath(); ctx.moveTo(gx, pad); ctx.lineTo(gx, pad + plotH); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(pad + plotW, gy); ctx.stroke();
+        }
+
+        ctx.fillStyle = '#7d98aa';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('y ' + minY.toFixed(2) + ' … ' + maxY.toFixed(2), pad, 15);
+        ctx.textBaseline = 'top';
+        ctx.fillText('x ' + minX.toFixed(2) + ' … ' + maxX.toFixed(2), pad, plotHeight - 16);
+
+        ctx.strokeStyle = '#54d8ff';
+        ctx.lineWidth = 2.2;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        valid.forEach((p, index) => {
+          const sx = mapX(p[0]);
+          const sy = mapY(p[1]);
+          if (index === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+
+        const first = valid[0];
+        const last = valid[valid.length - 1];
+        ctx.fillStyle = '#4ee0a0';
+        ctx.beginPath(); ctx.arc(mapX(first[0]), mapY(first[1]), 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff5c6c';
+        ctx.beginPath(); ctx.arc(mapX(last[0]), mapY(last[1]), 5.0, 0, Math.PI * 2); ctx.fill();
+      }
+      async function refreshTrail() {
+        if (trailPolling) return;
+        trailPolling = true;
+        try {
+          const response = await fetch(api + 'trajectory', { cache: 'no-store' });
+          const payload = await readJson(response);
+          if (Array.isArray(payload.points)) {
+            trail = payload.points;
+            resizePlot();
+          }
+        } catch (err) {
+          // keep the last path on transient polling errors
+        } finally {
+          trailPolling = false;
+        }
+      }
       async function refresh() {
         if (polling) return;
         polling = true;
@@ -196,6 +322,12 @@ PAGE_HTML = r"""<!doctype html>
       buttons.forEach((button) => {
         button.addEventListener('click', () => act(button.dataset.action));
       });
+      window.addEventListener('resize', resizePlot);
+      if (window.ResizeObserver) {
+        new ResizeObserver(resizePlot).observe(canvas);
+      }
+      setInterval(refreshTrail, 1000);
+      refreshTrail();
       setInterval(refresh, 500);
       refresh();
     })();
@@ -253,6 +385,9 @@ class RemoteControlState:
             "wz": None,
             "yaw": None,
         }
+        self._trajectory: list[list[float]] = []
+        self._trajectory_min_distance = 0.03
+        self._trajectory_max_points = 2000
 
     @staticmethod
     def _clamp(value: float, bounds: tuple[float, float]) -> float:
@@ -353,6 +488,21 @@ class RemoteControlState:
                 pass
         with self._lock:
             self._telemetry = telemetry
+            x = telemetry.get("x")
+            y = telemetry.get("y")
+            if x is not None and y is not None:
+                last = self._trajectory[-1] if self._trajectory else None
+                if last is None or math.hypot(x - last[0], y - last[1]) >= self._trajectory_min_distance:
+                    self._trajectory.append([x, y])
+                    if len(self._trajectory) > self._trajectory_max_points:
+                        self._trajectory = self._trajectory[::2]
+
+    def trajectory_snapshot(self) -> dict:
+        with self._lock:
+            return {
+                "points": [list(point) for point in self._trajectory],
+                "count": len(self._trajectory),
+            }
 
 
 class _RemoteHandler(BaseHTTPRequestHandler):
@@ -381,6 +531,8 @@ class _RemoteHandler(BaseHTTPRequestHandler):
         token_path = self._token_path()
         if path in (token_path, token_path + "/"):
             self._send(200, PAGE_HTML.encode("utf-8"), "text/html; charset=utf-8")
+        elif path == token_path + "/api/trajectory":
+            self._json(200, {"ok": True, **self.server.control_state.trajectory_snapshot()})  # type: ignore[attr-defined]
         elif path == token_path + "/api/state":
             self._json(200, {"ok": True, "state": self.server.control_state.snapshot()})  # type: ignore[attr-defined]
         elif path == "/favicon.ico":
