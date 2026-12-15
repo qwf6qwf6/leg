@@ -1,4 +1,4 @@
-"""Register flat-ground tasks for every valid wheel-leggged model profile.
+"""Register flat-ground tasks for every valid wheel-legged model profile.
 
 Adding or editing a versioned bundle under ``agent_world/assets/robots`` is
 enough to add a new selectable task; no code in this package needs to change.

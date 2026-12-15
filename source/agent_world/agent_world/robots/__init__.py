@@ -6,6 +6,7 @@ from .profile import (
     CommandSpec,
     ProfileError,
     RobotProfile,
+    profile_from_manifest,
 )
 from .registry import discover_profiles, load_profile
 
@@ -17,4 +18,5 @@ __all__ = [
     "RobotProfile",
     "discover_profiles",
     "load_profile",
+    "profile_from_manifest",
 ]
