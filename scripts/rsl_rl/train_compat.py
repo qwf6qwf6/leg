@@ -33,6 +33,12 @@ parser.add_argument("--task", type=str, default=None, help="Name of the task.")
 parser.add_argument("--seed", type=int, default=None, help="Seed used for the environment")
 parser.add_argument("--max_iterations", type=int, default=None, help="RL Policy training iterations.")
 parser.add_argument(
+    "--save_interval",
+    type=int,
+    default=None,
+    help="Override the runner checkpoint save interval in iterations.",
+)
+parser.add_argument(
     "--resume_training",
     action="store_true",
     default=False,
@@ -185,6 +191,10 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     agent_cfg.max_iterations = (
         args_cli.max_iterations if args_cli.max_iterations is not None else agent_cfg.max_iterations
     )
+    if args_cli.save_interval is not None:
+        if args_cli.save_interval <= 0:
+            raise ValueError("--save_interval must be a positive integer")
+        agent_cfg.save_interval = int(args_cli.save_interval)
 
     # set the environment seed
     # note: certain randomizations occur in the environment initialization so we set the seed here

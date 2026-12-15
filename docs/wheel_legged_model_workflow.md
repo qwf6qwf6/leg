@@ -223,6 +223,10 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   --seed 101 --max_iterations 6000
 ```
 
+默认每 500 轮保存一次；如果会话/机器不稳定，可加
+`--save_interval 100` 临时提高保存频率。它只改变 checkpoint 保存频率，
+不改变模型指纹或策略。续训时也可用它避免一次中断损失过多迭代。
+
 续训：
 
 ```bash
