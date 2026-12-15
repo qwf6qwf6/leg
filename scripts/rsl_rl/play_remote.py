@@ -1,0 +1,453 @@
+"""Small phone-friendly HTTP remote control for a running playback.
+
+The page is served from a random token path.  Commands are latched (tap a
+direction once; tap Stop to clear), which is more reliable on a touch screen
+than the desktop keyboard controller's press-and-hold semantics.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import secrets
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+
+
+PAGE_HTML = r"""<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0d1318">
+  <title>轮腿 V2 · 手机控制</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #0d1318; color: #e7eef4; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      padding: 14px 12px 22px;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 6px 12px; }
+    .eyebrow { color: #7fa8bd; font-size: 11px; letter-spacing: .12em; }
+    h1 { margin: 2px 0 0; font-size: 23px; letter-spacing: .02em; }
+    .conn { font-size: 12px; border-radius: 999px; padding: 6px 10px; background: #26333d; color: #a9bdcb; white-space: nowrap; }
+    .conn.online { background: #103e32; color: #79f0c2; }
+    .conn.offline { background: #4b1e25; color: #ffadba; }
+    .card { background: #151f27; border: 1px solid #253642; border-radius: 16px; padding: 12px; margin-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+    .metric { background: #10181e; border-radius: 10px; padding: 8px 10px; min-width: 0; }
+    .label { color: #7d98aa; font-size: 11px; margin-bottom: 3px; }
+    .value { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .value small { font-size: 11px; color: #8fa9b8; font-weight: 600; margin-left: 3px; }
+    .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 2px; }
+    button {
+      border: 0; border-radius: 16px; padding: 16px 8px 13px; min-height: 76px;
+      background: #1d2b35; color: #e7eef4; font: inherit; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      touch-action: manipulation; -webkit-user-select: none; user-select: none;
+      box-shadow: inset 0 0 0 1px #2d4250;
+    }
+    button:active { transform: translateY(1px); filter: brightness(1.18); }
+    button small { font-size: 12px; color: #a8bdca; font-weight: 600; }
+    button.active { background: #0a6077; box-shadow: inset 0 0 0 2px #63e8ff, 0 0 18px rgba(52, 210, 255, .28); }
+    button.stop { background: #63202a; box-shadow: inset 0 0 0 1px #9b3a46; }
+    button.stop:active { background: #7e2937; }
+    button.stop small { color: #ffc5ce; }
+    .spacer { visibility: hidden; }
+    .height { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 10px; align-items: stretch; margin: 12px 2px; }
+    .height button { min-height: 62px; font-size: 15px; }
+    .height-center { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #10181e; border-radius: 12px; padding: 5px; }
+    .height-center .value { font-size: 17px; }
+    button.reset { display: block; width: calc(100% - 4px); margin: 10px 2px 0; min-height: 54px; font-size: 16px; background: #1b2b34; }
+    footer { color: #91a7b6; font-size: 12px; line-height: 1.55; padding: 14px 8px 0; }
+    footer b { color: #d7e6ef; }
+    @media (max-width: 380px) {
+      h1 { font-size: 20px; }
+      button { min-height: 68px; padding: 12px 6px; }
+      .value { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="eyebrow">WHEEL-LEGGED V2</div>
+      <h1>手机遥控</h1>
+    </div>
+    <div id="conn" class="conn offline">连接中…</div>
+  </header>
+
+  <section class="card">
+    <div class="grid">
+      <div class="metric"><div class="label">前进命令 vx</div><div class="value"><span id="cmd_vx">—</span><small>m/s</small></div></div>
+      <div class="metric"><div class="label">实际前进 vx</div><div class="value"><span id="act_vx">—</span><small>m/s</small></div></div>
+      <div class="metric"><div class="label">转向命令 wz</div><div class="value"><span id="cmd_wz">—</span><small>rad/s</small></div></div>
+      <div class="metric"><div class="label">实际转向 wz</div><div class="value"><span id="act_wz">—</span><small>rad/s</small></div></div>
+      <div class="metric"><div class="label">高度命令</div><div class="value"><span id="cmd_height">—</span><small>m</small></div></div>
+      <div class="metric"><div class="label">实际高度</div><div class="value"><span id="act_height">—</span><small>m</small></div></div>
+    </div>
+    <div class="label" style="margin:10px 2px 0">世界坐标 x / y：<span id="act_pos">—</span></div>
+  </section>
+
+  <section class="pad" aria-label="移动控制">
+    <div class="spacer"></div>
+    <button type="button" data-action="forward">▲<small>前进</small></button>
+    <div class="spacer"></div>
+    <button type="button" data-action="left">◀<small>左转</small></button>
+    <button type="button" data-action="stop" class="stop">■<small>停止</small></button>
+    <button type="button" data-action="right">▶<small>右转</small></button>
+    <div class="spacer"></div>
+    <button type="button" data-action="backward">▼<small>后退</small></button>
+    <div class="spacer"></div>
+  </section>
+
+  <section class="height" aria-label="高度控制">
+    <button type="button" data-action="height_down">降低高度</button>
+    <div class="height-center"><div class="label">高度命令</div><div class="value"><span id="height_center">—</span><small>m</small></div></div>
+    <button type="button" data-action="height_up">升高高度</button>
+  </section>
+  <button type="button" class="reset" data-action="reset">复位（速度归零 + 默认高度）</button>
+
+  <footer>
+    <b>点按</b>方向键会设置并保持命令，可同时点「前进」和「左转」；点 <b>停止</b> 让前进和转向归零。
+    高度每次改变 0.01 m，限制在训练范围。实际速度仍受当前策略的跟踪精度限制。
+  </footer>
+
+  <script>
+    (function () {
+      const base = window.location.pathname.endsWith('/') ? window.location.pathname : window.location.pathname + '/';
+      const api = base + 'api/';
+      const $ = (id) => document.getElementById(id);
+      const conn = $('conn');
+      const buttons = Array.from(document.querySelectorAll('button[data-action]'));
+      let polling = false;
+
+      function fmt(value, digits) {
+        if (value === null || value === undefined) return '—';
+        const n = Number(value);
+        if (!Number.isFinite(n)) return '—';
+        const sign = n > 0 ? '+' : '';
+        return sign + n.toFixed(digits);
+      }
+      function setConn(ok) {
+        conn.textContent = ok ? '在线' : '离线';
+        conn.classList.toggle('online', ok);
+        conn.classList.toggle('offline', !ok);
+      }
+      function setActive(action, active) {
+        buttons.forEach((b) => { if (b.dataset.action === action) b.classList.toggle('active', active); });
+      }
+      function render(payload) {
+        const state = payload && payload.state ? payload.state : payload;
+        if (!state || !state.command) return;
+        const c = state.command || {};
+        const t = state.telemetry || {};
+        $('cmd_vx').textContent = fmt(c.vx, 2);
+        $('act_vx').textContent = fmt(t.vx, 2);
+        $('cmd_wz').textContent = fmt(c.wz, 2);
+        $('act_wz').textContent = fmt(t.wz, 2);
+        $('cmd_height').textContent = fmt(c.height, 3);
+        $('act_height').textContent = fmt(t.z, 3);
+        $('height_center').textContent = fmt(c.height, 3);
+        $('act_pos').textContent = t.x !== null && t.x !== undefined && t.y !== null && t.y !== undefined
+          ? fmt(t.x, 2) + ' / ' + fmt(t.y, 2) : '—';
+        setActive('forward', Number(c.vx) > 0.02);
+        setActive('backward', Number(c.vx) < -0.02);
+        setActive('left', Number(c.wz) > 0.02);
+        setActive('right', Number(c.wz) < -0.02);
+      }
+      async function readJson(response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return await response.json();
+      }
+      async function refresh() {
+        if (polling) return;
+        polling = true;
+        try {
+          const response = await fetch(api + 'state', { cache: 'no-store' });
+          render(await readJson(response));
+          setConn(true);
+        } catch (err) {
+          setConn(false);
+        } finally {
+          polling = false;
+        }
+      }
+      async function act(action) {
+        try {
+          const response = await fetch(api + 'action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: action }),
+            cache: 'no-store'
+          });
+          render(await readJson(response));
+          setConn(true);
+        } catch (err) {
+          setConn(false);
+        }
+      }
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => act(button.dataset.action));
+      });
+      setInterval(refresh, 500);
+      refresh();
+    })();
+  </script>
+</body>
+</html>
+"""
+
+
+def _scalar(value, default=None):
+    try:
+        if hasattr(value, "item"):
+            value = value.item()
+        result = float(value)
+        return result if math.isfinite(result) else default
+    except (TypeError, ValueError):
+        return default
+
+
+def _yaw_from_quat(quat) -> float | None:
+    try:
+        w, x, y, z = [_scalar(v, 0.0) or 0.0 for v in quat]
+    except (TypeError, ValueError):
+        return None
+    return math.atan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z))
+
+
+class RemoteControlState:
+    """Thread-safe latched command state for one playback environment."""
+
+    def __init__(
+        self,
+        vx_range: tuple[float, float],
+        wz_range: tuple[float, float],
+        height_range: tuple[float, float],
+        default_height: float,
+        height_step: float = 0.01,
+    ):
+        self.vx_range = (float(vx_range[0]), float(vx_range[1]))
+        self.wz_range = (float(wz_range[0]), float(wz_range[1]))
+        self.height_range = (float(height_range[0]), float(height_range[1]))
+        self.default_height = float(default_height)
+        self.height_step = float(abs(height_step))
+        self._lock = threading.Lock()
+        self._command = {
+            "vx": 0.0,
+            "wz": 0.0,
+            "height": self._clamp(default_height, self.height_range),
+        }
+        self._telemetry = {
+            "x": None,
+            "y": None,
+            "z": None,
+            "vx": None,
+            "wz": None,
+            "yaw": None,
+        }
+
+    @staticmethod
+    def _clamp(value: float, bounds: tuple[float, float]) -> float:
+        return max(bounds[0], min(bounds[1], float(value)))
+
+    def snapshot(self) -> dict:
+        with self._lock:
+            return {
+                "command": dict(self._command),
+                "telemetry": dict(self._telemetry),
+                "ranges": {
+                    "vx": list(self.vx_range),
+                    "wz": list(self.wz_range),
+                    "height": list(self.height_range),
+                    "height_step": self.height_step,
+                },
+                "server_time": time.time(),
+            }
+
+    def action(self, name: str) -> dict:
+        with self._lock:
+            if name == "forward":
+                self._command["vx"] = self.vx_range[1]
+            elif name == "backward":
+                self._command["vx"] = self.vx_range[0]
+            elif name == "left":
+                self._command["wz"] = self.wz_range[1]
+            elif name == "right":
+                self._command["wz"] = self.wz_range[0]
+            elif name == "stop":
+                self._command["vx"] = 0.0
+                self._command["wz"] = 0.0
+            elif name == "height_up":
+                self._command["height"] = self._clamp(
+                    self._command["height"] + self.height_step, self.height_range
+                )
+            elif name == "height_down":
+                self._command["height"] = self._clamp(
+                    self._command["height"] - self.height_step, self.height_range
+                )
+            elif name == "reset":
+                self._command["vx"] = 0.0
+                self._command["wz"] = 0.0
+                self._command["height"] = self._clamp(self.default_height, self.height_range)
+            else:
+                raise ValueError(f"unknown action: {name}")
+            return {
+                "command": dict(self._command),
+                "telemetry": dict(self._telemetry),
+                "ranges": {
+                    "vx": list(self.vx_range),
+                    "wz": list(self.wz_range),
+                    "height": list(self.height_range),
+                    "height_step": self.height_step,
+                },
+                "server_time": time.time(),
+            }
+
+    def apply_to_env(self, env) -> None:
+        """Copy the latched command into the Direct env command tensors."""
+        with self._lock:
+            vx = self._command["vx"]
+            wz = self._command["wz"]
+            height = self._command["height"]
+        env_unwrapped = env.unwrapped
+        command = getattr(env_unwrapped, "command", None)
+        if command is not None:
+            try:
+                command[0, 0] = vx
+                command[0, 1] = 0.0
+                command[0, 2] = wz
+            except (IndexError, TypeError):
+                pass
+        height_cmd = getattr(env_unwrapped, "height_cmd", None)
+        if height_cmd is not None:
+            try:
+                height_cmd[0] = height
+            except (IndexError, TypeError):
+                pass
+
+    def update_telemetry(self, env) -> None:
+        env_unwrapped = env.unwrapped
+        robot = getattr(env_unwrapped, "robot", None)
+        data = getattr(robot, "data", None)
+        telemetry = {"x": None, "y": None, "z": None, "vx": None, "wz": None, "yaw": None}
+        if data is not None:
+            try:
+                position = data.root_pos_w[0]
+                telemetry.update(
+                    x=_scalar(position[0]),
+                    y=_scalar(position[1]),
+                    z=_scalar(position[2]),
+                    vx=_scalar(data.root_lin_vel_b[0, 0]),
+                    wz=_scalar(data.root_ang_vel_b[0, 2]),
+                    yaw=_yaw_from_quat(data.root_quat_w[0]),
+                )
+            except (AttributeError, IndexError, TypeError):
+                pass
+        with self._lock:
+            self._telemetry = telemetry
+
+
+class _RemoteHandler(BaseHTTPRequestHandler):
+    server_version = "WheelLeggedRemote/1.0"
+
+    def log_message(self, format, *args):  # noqa: A003 - silence polling logs
+        return
+
+    def _token_path(self) -> str:
+        return "/" + self.server.control_token  # type: ignore[attr-defined]
+
+    def _send(self, status: int, body: bytes, content_type: str) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, status: int, payload: dict) -> None:
+        self._send(status, json.dumps(payload, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
+    def do_GET(self):  # noqa: N802
+        path = urlparse(self.path).path
+        token_path = self._token_path()
+        if path in (token_path, token_path + "/"):
+            self._send(200, PAGE_HTML.encode("utf-8"), "text/html; charset=utf-8")
+        elif path == token_path + "/api/state":
+            self._json(200, {"ok": True, "state": self.server.control_state.snapshot()})  # type: ignore[attr-defined]
+        elif path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+        else:
+            self._json(404, {"ok": False, "error": "not found"})
+
+    def do_POST(self):  # noqa: N802
+        path = urlparse(self.path).path
+        token_path = self._token_path()
+        if path != token_path + "/api/action":
+            self._json(404, {"ok": False, "error": "not found"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            length = 0
+        if length <= 0 or length > 4096:
+            self._json(400, {"ok": False, "error": "invalid body size"})
+            return
+        try:
+            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            action = str(payload.get("action", ""))
+            state = self.server.control_state.action(action)  # type: ignore[attr-defined]
+            self._json(200, {"ok": True, "state": state})
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            self._json(400, {"ok": False, "error": "invalid json"})
+        except ValueError as exc:
+            self._json(400, {"ok": False, "error": str(exc)})
+        except Exception:
+            self._json(500, {"ok": False, "error": "internal error"})
+
+
+class RemoteControlServer:
+    """Background HTTP server exposing the remote page and API."""
+
+    def __init__(
+        self,
+        state: RemoteControlState,
+        host: str = "0.0.0.0",
+        port: int = 8765,
+        token: str | None = None,
+    ):
+        self.state = state
+        self.host = host
+        self.token = token or secrets.token_urlsafe(18)
+        self._httpd = ThreadingHTTPServer((host, int(port)), _RemoteHandler)
+        self._httpd.daemon_threads = True
+        self._httpd.control_state = state  # type: ignore[attr-defined]
+        self._httpd.control_token = self.token  # type: ignore[attr-defined]
+        self.port = int(self._httpd.server_address[1])
+        self._thread = threading.Thread(
+            target=self._httpd.serve_forever,
+            kwargs={"poll_interval": 0.2},
+            name="wheel-legged-remote-control",
+            daemon=True,
+        )
+
+    @property
+    def local_url(self) -> str:
+        return f"http://127.0.0.1:{self.port}/{self.token}/"
+
+    def start(self) -> None:
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._httpd.shutdown()
+        self._httpd.server_close()
+        self._thread.join(timeout=2.0)

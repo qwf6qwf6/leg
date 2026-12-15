@@ -194,6 +194,22 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   球点表示路径、橙色球表示起点；重启后的窗口截图中已确认橙色起点和青色
   轨迹点可见，轨迹随 base 位移增长；无头模式不创建该可视化。
 
+### 5.7 手机网页遥控
+
+- `play_compat.py --remote_control` 会启动 token 保护的 HTTP 页面；手机端
+  采用点按保持命令（前进/后退/左/右可组合，停止归零，高度步进 0.01 m），
+  页面同时显示命令和实际 base 速度。远程命令经过与键盘相同的训练范围
+  限幅，并接入相机跟随、CSV 记录和视口实时轨迹。
+- 通过 localtunnel 暴露端口后，带 `bypass-tunnel-reminder` 请求头的公网
+  测试通过：页面可读、`forward` 把命令置为 `vx=0.8`，2.5 秒后 base 位置
+  和实际速度发生变化；再发 `left` 后指令为 `vx=0.8, wz=1.2`，实际
+  `wz≈0.40 rad/s`；随后 `stop`/`reset` 把命令清零。同一 Wi-Fi 下
+  `http://<局域网IP>:8765/<token>/` 也可直接打开。
+- 浏览器访问 localtunnel 公网链接时会出现 “Tunnel website ahead!” 提示，
+  按页面提示输入隧道主机 IP 即可（本机可用 `https://loca.lt/mytunnelpassword`
+  查询）；该提示每个客户端公网 IP 约 7 天出现一次。链接和 token 是临时的，
+  关闭回放后失效。
+
 ## 6. 未完成/明确限制
 
 - V1 300 次是链路验证短训；V1 继续训练到 6299 仍无法跟踪，根因是气弹簧

@@ -231,7 +231,8 @@ V1 的 300 次短训权重位于 `pretrained/wheel_legged_v1_flat/`，仅保留�
 [`pretrained/wheel_legged_v1_flat/README.md`](pretrained/wheel_legged_v1_flat/README.md)。
 V2 的图形界面手动键盘回放会用 `--keyboard`，并自动把机器人实际 base 轨迹
 记录到 `logs/play_trajectories/`（视口地面实时显示青色轨迹点，关窗时生成
-XY/高度图）。
+XY/高度图）。也可以用 `--remote_control` 启动手机网页遥控，配合隧道在
+手机浏览器点按移动测试，详见 V2 README。
 
 ## Project Structure
 

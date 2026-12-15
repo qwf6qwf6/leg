@@ -215,6 +215,12 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 关窗时生成同名 XY/高度图）；带窗口时视口地面实时显示青色轨迹球点与橙色
 起点。其他回放可用 `--record_trajectory` 显式开启。
 
+手机控制：`play_compat.py` 加 `--remote_control --remote_port 8765` 会启动
+带随机 token 的 HTTP 服务，日志会打印本地控制页地址；再通过 localtunnel
+等隧道暴露该端口，即可在手机浏览器点按 W/S/A/D 式按钮移动。该模式自动
+启用手动指令、相机跟随、实际轨迹记录和视口轨迹显示；启动命令与手机端
+的注意事项见 `pretrained/wheel_legged_v2_flat/README.md`。
+
 ## 4. 训练、续训与回放
 
 训练命令里任务名选 profile，其余参数沿用原训练脚本：

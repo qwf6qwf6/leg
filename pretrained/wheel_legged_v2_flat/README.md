@@ -126,6 +126,31 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y \
   可以用 `--record_trajectory` 显式开启，`--trajectory_output <csv路径>`
   指定输出文件。
 
+### 手机网页遥控
+
+手动回放可以不开键盘，改用手机浏览器点按控制：
+
+```bash
+env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y \
+  "$HOME/桌面/leg/isaac51/venv/bin/python" -u scripts/rsl_rl/play_compat.py \
+  --task Robotics-WheelLegged-V2-Flat-Play-v0 --num_envs 1 --real-time \
+  --remote_control --remote_port 8765 --keyboard_episode_length_s 600 \
+  --checkpoint pretrained/wheel_legged_v2_flat/model_6000.pt
+```
+
+启动后日志会打印形如 `http://127.0.0.1:8765/<token>/` 的页面地址。手机要
+访问时，需要把这个端口暴露到手机能到达的网络（例如 localtunnel）；页面
+地址里的随机 token 是控制凭据，不要公开分享。手机页面是**点按保持**式：
+点「前进/后退/左转/右转」设置并保持命令，可同时前进和转向；点「停止」
+让速度和转向归零；高度按钮每次改变 0.01 m；「复位」同时归零速度和高度。
+页面会同时显示命令值和实际 base 速度，便于判断跟踪效果。
+
+如果使用 localtunnel，首次用浏览器访问会看到 “Tunnel website ahead!”
+提示，按页面要求输入上面显示的主机 IP 即可（每个客户端公网 IP 约 7 天
+需要确认一次）。客户端处于同一 Wi-Fi 时，也可以直接用
+`http://<电脑局域网IP>:8765/<token>/` 访问，不需要隧道。窗口关闭后该
+临时链接即失效；手机远程模式同样会自动记录 CSV 并在视口画出实时轨迹。
+
 请保持 `model_6000.pt` 与 `params/` 在同一目录下；checkpoint guard 会读取
 `params/env.yaml` 的 profile 与模型指纹。单独检查：
 

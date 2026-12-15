@@ -36,7 +36,7 @@ parser.add_argument(
     "--keyboard_episode_length_s",
     type=float,
     default=None,
-    help="Override episode length in keyboard play mode. If unset, keep the task play config value.",
+    help="Override episode length in keyboard/remote manual play mode. If unset, keep the task play config value.",
 )
 parser.add_argument("--plot", action="store_true", default=False, help="Enable real-time data visualization (matplotlib).")
 parser.add_argument("--expand_obs_dims", action="store_true", default=False, help="Whether to pad observation to four dims.")
@@ -58,6 +58,30 @@ parser.add_argument(
     action="store_true",
     default=False,
     help="Disable the automatic trajectory recording during wheel_legged --keyboard playback.",
+)
+parser.add_argument(
+    "--remote_control",
+    action="store_true",
+    default=False,
+    help="Enable the phone-friendly HTTP remote control page for a wheel_legged GUI playback.",
+)
+parser.add_argument(
+    "--remote_host",
+    type=str,
+    default="0.0.0.0",
+    help="Bind address for --remote_control (default 0.0.0.0).",
+)
+parser.add_argument(
+    "--remote_port",
+    type=int,
+    default=8765,
+    help="Bind port for --remote_control (default 8765).",
+)
+parser.add_argument(
+    "--remote_token",
+    type=str,
+    default=None,
+    help="Optional URL token for --remote_control; generated automatically when omitted.",
 )
 parser.add_argument("--slip_debug", action="store_true", default=False, help="Print wheel-ground slip diagnostics.")
 parser.add_argument("--slip_debug_interval", type=int, default=50, help="Steps between slip diagnostic prints.")
@@ -127,6 +151,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from keyboard_controller import Se3KeyboardMobile, Se3KeyboardMobileCfg
 from play_trajectory import PlayTrajectoryRecorder, PlayTrajectoryTrail
+from play_remote import RemoteControlServer, RemoteControlState
 
 try:
     PLOT_AVAILABLE = True
@@ -342,6 +367,8 @@ def _apply_compat_patches():
 def main():
     _apply_compat_patches()
     """Play with RSL-RL agent."""
+    if args_cli.remote_control and args_cli.keyboard:
+        raise SystemExit("--remote_control and --keyboard cannot be used together")
     # 清理任务名称，去除可能的前导 '=' 符号
     if args_cli.task and args_cli.task.startswith('='):
         args_cli.task = args_cli.task[1:]
@@ -385,6 +412,15 @@ def main():
             height_sensitivity=0.2,   # 高度增量灵敏度
         )
         controller = Se3KeyboardMobile(keyboard_config)
+
+    if args_cli.remote_control:
+        env_cfg.scene.num_envs = 1
+        if args_cli.keyboard_episode_length_s is not None:
+            env_cfg.episode_length_s = float(args_cli.keyboard_episode_length_s)
+        if hasattr(env_cfg, "terminations") and hasattr(env_cfg.terminations, "time_out"):
+            env_cfg.terminations.time_out = None
+        if hasattr(env_cfg, "commands") and hasattr(env_cfg.commands, "debug_vis"):
+            env_cfg.commands.debug_vis = False
 
     # specify directory for logging experiments
     log_root_path = os.path.join("logs", "rsl_rl", agent_cfg.experiment_name)
@@ -460,6 +496,45 @@ def main():
         print("[INFO] 松开ws/ad时速度归零，松开zx时高度保持")
         print("[INFO] ========================================")
 
+    remote_state = None
+    remote_server = None
+    if args_cli.remote_control:
+        profile = getattr(env.unwrapped, "profile", None)
+        if profile is None or not hasattr(env.unwrapped, "enable_manual_commands"):
+            raise RuntimeError(
+                "--remote_control requires a wheel_legged profile environment"
+            )
+        env.unwrapped.enable_manual_commands()
+        height_cmd = getattr(env.unwrapped, "height_cmd", None)
+        default_height = (
+            float(height_cmd[0].item())
+            if height_cmd is not None
+            else float(profile.initial_base_height)
+        )
+        remote_state = RemoteControlState(
+            vx_range=tuple(profile.commands.vx_range),
+            wz_range=tuple(profile.commands.wz_range),
+            height_range=tuple(profile.commands.height_range),
+            default_height=default_height,
+        )
+        try:
+            remote_server = RemoteControlServer(
+                remote_state,
+                host=args_cli.remote_host,
+                port=args_cli.remote_port,
+                token=args_cli.remote_token,
+            )
+            remote_server.start()
+        except Exception as exc:
+            raise RuntimeError(
+                f"failed to start mobile remote server on "
+                f"{args_cli.remote_host}:{args_cli.remote_port}: {exc}"
+            ) from exc
+        remote_state.apply_to_env(env)
+        print(f"[INFO] 手机遥控页面（本地）: {remote_server.local_url}")
+        print("[INFO] 手机端点按方向键会保持命令，点“停止”归零；高度每次 0.01 m")
+        print("[INFO] 请通过隧道暴露该端口；完整链接包含 token 路径")
+
     # convert to single-agent instance if required by the RL algorithm
     if isinstance(env.unwrapped, DirectMARLEnv):
         env = multi_agent_to_single_agent(env)
@@ -521,6 +596,9 @@ def main():
     if args_cli.keyboard and controller is not None:
         controller.reset()
         print("[INFO] 初始环境重置完成，所有键盘命令已设置为默认值")
+    if remote_state is not None:
+        remote_state.apply_to_env(env)
+        remote_state.update_telemetry(env)
 
     # # export policy to onnx/jit
     runner.alg.policy.eval()
@@ -649,7 +727,7 @@ def main():
     trajectory_trail = None
     env_profile = getattr(env.unwrapped, "profile", None)
     auto_trajectory = (
-        bool(args_cli.keyboard)
+        bool(args_cli.keyboard or args_cli.remote_control)
         and not args_cli.no_trajectory
         and env_profile is not None
     )
@@ -702,6 +780,8 @@ def main():
     slip_max = 0.0
     while simulation_app.is_running():
         start_time = time.time()
+        if remote_state is not None:
+            remote_state.apply_to_env(env)
         # print(env.unwrapped.robot.data.applied_torque[0, env.unwrapped._spring_idx])
         # 键盘控制：ws加减速（非增量式），ad转向（非增量式），zx高度（增量式）
         cmd_info = None
@@ -828,6 +908,8 @@ def main():
                 trajectory_recorder.record(play_step)
             if trajectory_trail is not None:
                 trajectory_trail.update(play_step)
+            if remote_state is not None:
+                remote_state.update_telemetry(env)
 
             if args_cli.slip_debug:
                 slip_info = compute_wheel_slip_diagnostics(
@@ -1004,7 +1086,7 @@ def main():
                 print(f"[WARNING] Plotter update failed: {e}")
         
         # 相机跟随
-        if args_cli.keyboard:
+        if args_cli.keyboard or args_cli.remote_control:
             camera_follow(env)
         
         timestep += 1
@@ -1055,6 +1137,12 @@ def main():
             trajectory_recorder.close()
         except Exception as exc:
             print(f"[WARNING] 实际运动轨迹保存失败: {exc}")
+    if remote_server is not None:
+        try:
+            remote_server.stop()
+            print("[INFO] 手机遥控服务已停止")
+        except Exception as exc:
+            print(f"[WARNING] 手机遥控服务停止失败: {exc}")
     
     # close the simulator
     env.close()
