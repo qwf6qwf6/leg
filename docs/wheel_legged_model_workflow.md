@@ -175,9 +175,9 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   --max_steps 100 --checkpoint pretrained/wheelbipe_v14_flat_26k/model_26000.pt
 ```
 
-切换版本时选旧 profile 的任务和旧权重即可。当前 `main` 的华南虎基线也在
-`scut-v14-baseline` 分支和 `baseline-scut-v14-runnable` 标签中；纯华南虎
-快照可随时对照。
+切换版本时选旧 profile 的任务和旧权重即可。`main` 同时包含华南虎 V14 任务
+和自研轮腿 v1 任务；纯华南虎 V14 基线保存在 `scut-v14-baseline` 分支和
+`baseline-scut-v14-runnable` 标签中，可随时对照。
 
 ## 4. 训练、续训与回放
 

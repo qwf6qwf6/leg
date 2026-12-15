@@ -1,10 +1,16 @@
 # wheeled-legged_RL
 
-> 本仓库 `main` 分支保存电脑本地可直接运行的华南虎 V14 训练基线，26k 平地权重见
-> `pretrained/wheelbipe_v14_flat_26k/`。新车 `wheel_legged` 的模型接入与验证在
-> `work/wheel-legged` 分支进行，未混入本分支代码。
+> 本仓库 `main` 已集成自研 `wheel_legged` 轮腿模型接入和电脑本地华南虎 V14
+> 训练基线：华南虎 26k 平地权重见 `pretrained/wheelbipe_v14_flat_26k/`，
+> 自研轮腿 300 次短训权重见 `pretrained/wheel_legged_v1_flat/`。
+> 只想取纯华南虎 V14 原始可运行基线时，使用 `scut-v14-baseline` 分支或
+> `baseline-scut-v14-runnable` 标签。
 >
-> 远端仓库原有的 AGPL-3.0 许可证保留在根 `LICENSE`；SCUT 原始工程的 MIT
+> 模型包改版、任务切换、权重防错和验收记录见
+> [`docs/wheel_legged_model_workflow.md`](docs/wheel_legged_model_workflow.md)
+> 和 [`docs/wheel_legged_validation_report.md`](docs/wheel_legged_validation_report.md)。
+>
+> 许可：远端仓库原有的 AGPL-3.0 保留在根 `LICENSE`，SCUT 原始工程的 MIT
 > 许可证保留在 `LICENSE-SCUT`。
 
 26 赛季轮腿步兵强化学习训练仓库。基于 **Isaac Sim + Isaac Lab + RSL-RL** 的轮腿（wheelbipe）机器人强化学习训练代码。
@@ -12,6 +18,7 @@
 包含：
 
 - **任务**：Wheelbipe V14 系列平地 / 粗糙地形任务（含 Play 配置）
+- **自研轮腿模型**：版本化 `wheel_legged` 模型包、6 维动作 / 25 维观测的独立平地任务、模型指纹权重防错
 - **算法**：普通 PPO、[DreamWaQ](https://github.com/Manaro-Alpha/DreamWaQ)、HIMLoco（HIM）、NP3O（BarlowTwins）
 - **状态机**：腾空-落地状态机（airborne / jump_takeoff / step_up / stair）、小陀螺平移模式
 - **脚本**：训练、play（键盘控制 / 实时可视化 / 速度轨迹录制）、环境列表
@@ -22,6 +29,7 @@
 本软件面向轮腿（wheelbipe）机器人的强化学习训练与部署，主要功能：
 
 - **多任务训练**：Wheelbipe V14 系列平地 / 粗糙地形训练与 Play 任务（见 [Available Tasks](#available-tasks)）。
+- **自研轮腿接入**：按版本管理 `wheel_legged` 模型包，自动注册独立的平地训练/Play 任务，checkpoint 与模型指纹绑定（见 [模型改版与切换流程](docs/wheel_legged_model_workflow.md)）。
 - **多种 RL 算法**：内置 PPO、DreamWaQ（隐式地形想象）、HIMLoco（历史轨迹估计）、NP3O（BarlowTwins + 安全约束）。
 - **状态机**：腾空-落地状态机（airborne / jump_takeoff / step_up / stair）与小陀螺平移模式。
 - **训练 / 推理脚本**：一键训练（`train.py`）、键盘控制 play（`play.py --keyboard`）、实时可视化（`--plot`）。
@@ -176,6 +184,12 @@ python scripts/utils/export_velocity_trace_html.py \
 | `Robotics-Wheelbipe-V14-Flat-HIM-Play-v0` | 平地 HIMLoco Play |
 | `Robotics-Wheelbipe-V14-Flat-NP3OBarlow-v0` | 平地 NP3O（BarlowTwins） |
 | `Robotics-Wheelbipe-V14-Flat-NP3OBarlow-Play-v0` | 平地 NP3O Play |
+| `Robotics-WheelLegged-V1-Flat-v0` | 自研轮腿 v1 平地 PPO（4 髋 + 2 轮） |
+| `Robotics-WheelLegged-V1-Flat-Play-v0` | 自研轮腿 v1 平地 Play |
+
+自研轮腿任务由 `source/agent_world/agent_world/assets/robots/` 下的有效模型包
+自动注册，不需要修改 `agent_tasks`；模型包和流程见
+[`docs/wheel_legged_model_workflow.md`](docs/wheel_legged_model_workflow.md)。
 
 ## Algorithms
 
@@ -202,6 +216,10 @@ python scripts/rsl_rl/play.py --task=Robotics-Wheelbipe-V14-Flat-Play-v0 --num_e
 # V14 rough play 查看
 python scripts/view_robot.py --task=Robotics-Wheelbipe-V14-Rough-Play-v0 --num_envs=1
 ```
+
+自研轮腿 v1 的 300 次短训权重位于 `pretrained/wheel_legged_v1_flat/`，包含
+`model_299.pt` 与训练配置；回放命令、指纹和限制见
+[`pretrained/wheel_legged_v1_flat/README.md`](pretrained/wheel_legged_v1_flat/README.md)。
 
 ## Project Structure
 
@@ -230,6 +248,8 @@ wheeled-legged_RL/
 ├── scripts/                         # 训练 / play / 可视化脚本
 │   ├── rsl_rl/                      # train.py / play.py / cli_args / keyboard_controller
 │   └── utils/                       # 速度轨迹可视化、实时绘图
+├── docs/                            # 轮腿模型改版、切换与验收文档
+├── tools/                           # 模型校验、权重检查与环境 smoke 工具
 ├── pretrained/                      # 预训练模型权重
 ├── logs/                            # 训练日志、checkpoint、导出模型
 ├── THIRD_PARTY_NOTICES.md           # 第三方代码许可声明
@@ -246,6 +266,8 @@ wheeled-legged_RL/
 | `scripts/utils/` | 速度轨迹可视化、实时绘图 |
 | `pretrained/` | 预训练模型与参数 |
 | `logs/` | 训练日志、checkpoint、导出的策略 |
+| `docs/` | 轮腿模型改版、切换与验收文档 |
+| `tools/` | 模型校验、权重检查与环境 smoke 工具 |
 
 ## System Architecture & Data Flow
 

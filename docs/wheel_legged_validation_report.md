@@ -1,7 +1,8 @@
 # wheel_legged v1 接入验收记录
 
-日期：2026-12-15（Asia/Shanghai）。本记录对应 `work/wheel-legged` 分支上的
-v1 模型包、适配层、平地任务、checkpoint guard 和权重。
+日期：2026-12-15（Asia/Shanghai）。本记录对应已合入 `main` 的自研轮腿 v1
+接入代码（开发分支 `work/wheel-legged`），包括模型包、适配层、平地任务、
+checkpoint guard 和权重。
 
 ## 1. 静态与资产
 
