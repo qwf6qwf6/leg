@@ -221,7 +221,7 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 启用手动指令、相机跟随、实际轨迹记录和视口轨迹显示；启动命令与手机端
 的注意事项见 `pretrained/wheel_legged_v2_flat/README.md`。手机页面也会显示
 一条简单的实际 XY 轨迹（起点、当前点），并通过 SSE 实时推送状态和增量
-轨迹，断线时回退轮询。
+轨迹（当前点的黄色箭头表示车头朝向），断线时回退轮询。
 手机页的“重启回放”按钮会通过 `/api/action` 的 `restart` 请求重置环境
 episode（初始位姿、命令归零、清空页面轨迹），不同于只清零速度和默认高度
 的旧“复位”按钮。

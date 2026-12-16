@@ -71,6 +71,7 @@ PAGE_HTML = r"""<!doctype html>
     .plot-legend .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-left: 5px; }
     .plot-legend .dot.start { background: #4ee0a0; }
     .plot-legend .dot.end { background: #ff5c6c; }
+    .plot-legend .arrow-glyph { color: #ffd166; font-weight: 700; margin-left: 5px; }
     canvas#xyplot { display: block; width: 100%; height: 230px; background: #10181e; border-radius: 10px; }
     footer { color: #91a7b6; font-size: 12px; line-height: 1.55; padding: 14px 8px 0; }
     footer b { color: #d7e6ef; }
@@ -105,7 +106,7 @@ PAGE_HTML = r"""<!doctype html>
   <section class="card" aria-label="实际移动轨迹">
     <div class="plot-head">
       <div class="label">实际移动轨迹 (XY, m)</div>
-      <div class="plot-legend"><span class="dot start"></span>起点<span class="dot end"></span>当前</div>
+      <div class="plot-legend"><span class="dot start"></span>起点<span class="dot end"></span>当前<span class="arrow-glyph">➤</span>车头</div>
     </div>
     <canvas id="xyplot" aria-label="机器人实际 XY 轨迹"></canvas>
   </section>
@@ -134,6 +135,7 @@ PAGE_HTML = r"""<!doctype html>
     <b>点按</b>方向键会设置并保持命令，可同时点「前进」和「左转」；点 <b>停止</b> 让前进和转向归零。
     高度每次改变 0.01 m，限制在训练范围。实际速度仍受当前策略的跟踪精度限制。
     <b>重启回放</b>会重新开始本局并清空轨迹；复位只清零速度和默认高度。
+    黄色箭头表示车头当前朝向。
   </footer>
 
   <script>
@@ -149,6 +151,8 @@ PAGE_HTML = r"""<!doctype html>
       let trailGeneration = null;
       let sseConnected = false;
       let fallbackStarted = false;
+      let currentPose = null;
+      let drawScheduled = false;
 
       function fmt(value, digits) {
         if (value === null || value === undefined) return '—';
@@ -179,6 +183,19 @@ PAGE_HTML = r"""<!doctype html>
         $('height_center').textContent = fmt(c.height, 3);
         $('act_pos').textContent = t.x !== null && t.x !== undefined && t.y !== null && t.y !== undefined
           ? fmt(t.x, 2) + ' / ' + fmt(t.y, 2) : '—';
+        if (
+          t.x !== null && t.x !== undefined &&
+          t.y !== null && t.y !== undefined &&
+          t.yaw !== null && t.yaw !== undefined
+        ) {
+          const px = Number(t.x);
+          const py = Number(t.y);
+          const pyaw = Number(t.yaw);
+          if (Number.isFinite(px) && Number.isFinite(py) && Number.isFinite(pyaw)) {
+            currentPose = { x: px, y: py, yaw: pyaw };
+            scheduleDraw();
+          }
+        }
         setActive('forward', Number(c.vx) > 0.02);
         setActive('backward', Number(c.vx) < -0.02);
         setActive('left', Number(c.wz) > 0.02);
@@ -208,6 +225,15 @@ PAGE_HTML = r"""<!doctype html>
         }
         drawTrail();
       }
+      function scheduleDraw() {
+        if (drawScheduled) return;
+        drawScheduled = true;
+        const raf = window.requestAnimationFrame || ((callback) => setTimeout(callback, 16));
+        raf(() => {
+          drawScheduled = false;
+          drawTrail();
+        });
+      }
       function drawTrail() {
         if (!ctx || !plotWidth || !plotHeight) return;
         ctx.setTransform(plotDpr, 0, 0, plotDpr, 0, 0);
@@ -227,7 +253,20 @@ PAGE_HTML = r"""<!doctype html>
           if (py < minY) minY = py;
           if (py > maxY) maxY = py;
         }
-        if (valid.length === 0) {
+        let pose = null;
+        if (currentPose) {
+          const px = Number(currentPose.x);
+          const py = Number(currentPose.y);
+          const pyaw = Number(currentPose.yaw);
+          if (Number.isFinite(px) && Number.isFinite(py) && Number.isFinite(pyaw)) {
+            pose = { x: px, y: py, yaw: pyaw };
+            if (px < minX) minX = px;
+            if (px > maxX) maxX = px;
+            if (py < minY) minY = py;
+            if (py > maxY) maxY = py;
+          }
+        }
+        if (valid.length === 0 && !pose) {
           ctx.fillStyle = '#7d98aa';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
@@ -267,20 +306,48 @@ PAGE_HTML = r"""<!doctype html>
         ctx.lineWidth = 2.2;
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
-        ctx.beginPath();
-        valid.forEach((p, index) => {
-          const sx = mapX(p[0]);
-          const sy = mapY(p[1]);
-          if (index === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-        });
-        ctx.stroke();
+        if (valid.length > 0) {
+          ctx.beginPath();
+          valid.forEach((p, index) => {
+            const sx = mapX(p[0]);
+            const sy = mapY(p[1]);
+            if (index === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          });
+          ctx.stroke();
+          const first = valid[0];
+          ctx.fillStyle = '#4ee0a0';
+          ctx.beginPath(); ctx.arc(mapX(first[0]), mapY(first[1]), 4.5, 0, Math.PI * 2); ctx.fill();
+        }
 
-        const first = valid[0];
-        const last = valid[valid.length - 1];
-        ctx.fillStyle = '#4ee0a0';
-        ctx.beginPath(); ctx.arc(mapX(first[0]), mapY(first[1]), 4.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ff5c6c';
-        ctx.beginPath(); ctx.arc(mapX(last[0]), mapY(last[1]), 5.0, 0, Math.PI * 2); ctx.fill();
+        if (pose) {
+          const cx = mapX(pose.x);
+          const cy = mapY(pose.y);
+          const arrowLen = Math.min(26, Math.max(18, Math.min(plotWidth, plotHeight) * 0.08));
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(-pose.yaw);
+          ctx.strokeStyle = '#ffd166';
+          ctx.fillStyle = '#ffd166';
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(arrowLen, 0);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(arrowLen + 1, 0);
+          ctx.lineTo(arrowLen - 8, -5);
+          ctx.lineTo(arrowLen - 8, 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+          ctx.fillStyle = '#ff5c6c';
+          ctx.beginPath(); ctx.arc(cx, cy, 5.0, 0, Math.PI * 2); ctx.fill();
+        } else if (valid.length > 0) {
+          const last = valid[valid.length - 1];
+          ctx.fillStyle = '#ff5c6c';
+          ctx.beginPath(); ctx.arc(mapX(last[0]), mapY(last[1]), 5.0, 0, Math.PI * 2); ctx.fill();
+        }
       }
       function applyTrajectory(trajectory) {
         if (!trajectory || !Array.isArray(trajectory.points)) return;
