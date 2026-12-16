@@ -39,6 +39,8 @@ PAGE_HTML = r"""<!doctype html>
     .conn { font-size: 12px; border-radius: 999px; padding: 6px 10px; background: #26333d; color: #a9bdcb; white-space: nowrap; }
     .conn.online { background: #103e32; color: #79f0c2; }
     .conn.offline { background: #4b1e25; color: #ffadba; }
+    .status { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .fps { font-size: 11px; border-radius: 999px; padding: 4px 9px; background: #17232c; color: #9fb6c5; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .card { background: #151f27; border: 1px solid #253642; border-radius: 16px; padding: 12px; margin-bottom: 12px; }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
     .metric { background: #10181e; border-radius: 10px; padding: 8px 10px; min-width: 0; }
@@ -88,7 +90,10 @@ PAGE_HTML = r"""<!doctype html>
       <div class="eyebrow">WHEEL-LEGGED V2</div>
       <h1>手机遥控</h1>
     </div>
-    <div id="conn" class="conn offline">连接中…</div>
+    <div class="status">
+      <div id="conn" class="conn offline">连接中…</div>
+      <div id="fps" class="fps">刷新率 — FPS</div>
+    </div>
   </header>
 
   <section class="card">
@@ -145,6 +150,7 @@ PAGE_HTML = r"""<!doctype html>
       const $ = (id) => document.getElementById(id);
       const conn = $('conn');
       const buttons = Array.from(document.querySelectorAll('button[data-action]'));
+      const updateTimes = [];
       let polling = false;
       let trailPolling = false;
       let trail = [];
@@ -172,6 +178,7 @@ PAGE_HTML = r"""<!doctype html>
       function render(payload) {
         const state = payload && payload.state ? payload.state : payload;
         if (!state || !state.command) return;
+        updateTimes.push(performance.now());
         const c = state.command || {};
         const t = state.telemetry || {};
         $('cmd_vx').textContent = fmt(c.vx, 2);
@@ -412,6 +419,17 @@ PAGE_HTML = r"""<!doctype html>
       buttons.forEach((button) => {
         button.addEventListener('click', () => act(button.dataset.action));
       });
+      function updateFps() {
+        const now = performance.now();
+        while (updateTimes.length && now - updateTimes[0] > 2000) updateTimes.shift();
+        let fpsValue = 0;
+        if (updateTimes.length >= 2) {
+          const span = (updateTimes[updateTimes.length - 1] - updateTimes[0]) / 1000;
+          if (span > 0.05) fpsValue = (updateTimes.length - 1) / span;
+        }
+        $('fps').textContent = '刷新率 ' + fpsValue.toFixed(1) + ' FPS';
+      }
+      setInterval(updateFps, 500);
       window.addEventListener('resize', resizePlot);
       if (window.ResizeObserver) {
         new ResizeObserver(resizePlot).observe(canvas);
