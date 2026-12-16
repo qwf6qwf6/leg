@@ -388,3 +388,9 @@ class PlayTrajectoryTrail:
         if due:
             self._render()
             self._last_render_step = step
+
+    def reset(self) -> None:
+        """Start a fresh viewport trail for a manually restarted episode."""
+        self._points = []
+        self._last_xy = None
+        self._last_render_step = None

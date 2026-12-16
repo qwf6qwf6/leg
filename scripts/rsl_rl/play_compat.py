@@ -781,6 +781,17 @@ def main():
     while simulation_app.is_running():
         start_time = time.time()
         if remote_state is not None:
+            if remote_state.consume_restart():
+                # Env reset writes into tensors that were produced during
+                # inference-mode stepping; reset must stay inside that mode.
+                with torch.inference_mode():
+                    obs, _extras = env.reset()
+                remote_state.apply_to_env(env)
+                remote_state.update_telemetry(env)
+                if trajectory_trail is not None:
+                    trajectory_trail.reset()
+                print("[INFO] 手机端请求重启回放：环境已重置到初始位姿")
+                continue
             remote_state.apply_to_env(env)
         # print(env.unwrapped.robot.data.applied_torque[0, env.unwrapped._spring_idx])
         # 键盘控制：ws加减速（非增量式），ad转向（非增量式），zx高度（增量式）

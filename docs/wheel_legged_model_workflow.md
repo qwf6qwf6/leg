@@ -222,6 +222,9 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 的注意事项见 `pretrained/wheel_legged_v2_flat/README.md`。手机页面也会显示
 一条简单的实际 XY 轨迹（起点、当前点），并通过 SSE 实时推送状态和增量
 轨迹，断线时回退轮询。
+手机页的“重启回放”按钮会通过 `/api/action` 的 `restart` 请求重置环境
+episode（初始位姿、命令归零、清空页面轨迹），不同于只清零速度和默认高度
+的旧“复位”按钮。
 由于 V2 的 29 维观测不含绝对 yaw/XY，当前手机/遥控回放在 vx/wz 命令都
 为 0 时会启用零指令保持辅助（`play_remote.RemoteControlState`）闭环修正
 yaw 和停稳后的 XY；用户再给移动指令时辅助退出。纯策略本身仍有残余漂移，

@@ -323,6 +323,18 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   手机回放已实际加载 `model_10000.pt` 并完成上面两次在线零指令/移动/
   保持测试。
 
+### 5.10 手机页重启回放按钮
+
+- 手机页新增「重启回放（回到初始位姿）」按钮，POST `/api/action` 的
+  `restart`。主循环消费该请求后调用 wrapped `env.reset()`（必须在
+  `torch.inference_mode()` 内，否则会触发 inference tensor 的 in-place
+  写入异常），同时清零命令、复位到默认高度、重建零指令保持辅助，并清空
+  服务端和页面的 XY 轨迹；原有「复位」仍只清零速度/高度。
+- 实测：前进 3 s 后 x≈0.076、y≈0.016、yaw≈-0.074；点击重启后 1.5 s
+  x≈0.017、y≈0.017、yaw≈0.006，命令为 0，`/api/trajectory` 的 generation
+  递增且点数重新从 1 开始；回放进程未崩溃，日志打印
+  `手机端请求重启回放：环境已重置到初始位姿`。
+
 ## 6. 未完成/明确限制
 
 - V1 300 次是链路验证短训；V1 继续训练到 6299 仍无法跟踪，根因是气弹簧

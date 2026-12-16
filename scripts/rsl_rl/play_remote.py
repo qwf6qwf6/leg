@@ -65,6 +65,7 @@ PAGE_HTML = r"""<!doctype html>
     .height-center { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #10181e; border-radius: 12px; padding: 5px; }
     .height-center .value { font-size: 17px; }
     button.reset { display: block; width: calc(100% - 4px); margin: 10px 2px 0; min-height: 54px; font-size: 16px; background: #1b2b34; }
+    button.restart { background: #65261d; box-shadow: inset 0 0 0 1px #a8503d; }
     .plot-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 6px; }
     .plot-legend { display: flex; align-items: center; gap: 4px; color: #7d98aa; font-size: 11px; white-space: nowrap; }
     .plot-legend .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-left: 5px; }
@@ -127,10 +128,12 @@ PAGE_HTML = r"""<!doctype html>
     <button type="button" data-action="height_up">升高高度</button>
   </section>
   <button type="button" class="reset" data-action="reset">复位（速度归零 + 默认高度）</button>
+  <button type="button" class="reset restart" data-action="restart">重启回放（回到初始位姿）</button>
 
   <footer>
     <b>点按</b>方向键会设置并保持命令，可同时点「前进」和「左转」；点 <b>停止</b> 让前进和转向归零。
     高度每次改变 0.01 m，限制在训练范围。实际速度仍受当前策略的跟踪精度限制。
+    <b>重启回放</b>会重新开始本局并清空轨迹；复位只清零速度和默认高度。
   </footer>
 
   <script>
@@ -451,6 +454,7 @@ class RemoteControlState:
         self._assist_xy_ref = (0.0, 0.0)
         self._assist_enter_time = 0.0
         self._assist_settled = False
+        self._restart_requested = False
 
     @staticmethod
     def _clamp(value: float, bounds: tuple[float, float]) -> float:
@@ -496,6 +500,13 @@ class RemoteControlState:
                 self._command["vx"] = 0.0
                 self._command["wz"] = 0.0
                 self._command["height"] = self._clamp(self.default_height, self.height_range)
+            elif name == "restart":
+                self._command["vx"] = 0.0
+                self._command["wz"] = 0.0
+                self._command["height"] = self._clamp(self.default_height, self.height_range)
+                self._restart_requested = True
+                self._assist_active = False
+                self._assist_settled = False
             else:
                 raise ValueError(f"unknown action: {name}")
             self._version += 1
@@ -511,6 +522,16 @@ class RemoteControlState:
                 "server_time": time.time(),
                 "version": self._version,
             }
+
+    def consume_restart(self) -> bool:
+        """Take a pending full-playback restart request and clear the live path."""
+        with self._lock:
+            requested = self._restart_requested
+            self._restart_requested = False
+            if requested:
+                self._trajectory = []
+                self._trajectory_generation += 1
+            return requested
 
     def apply_to_env(self, env) -> None:
         """Copy the latched command into the Direct env command tensors."""
