@@ -151,6 +151,12 @@ def main() -> int:
         pos = raw.robot.data.root_pos_w[:, :2] - raw.scene.env_origins[:, :2]
         return pos.detach().cpu().clone()
 
+    def _relative_yaw() -> torch.Tensor:
+        quat = raw.robot.data.root_quat_w
+        w, x, y, z = quat[:, 0], quat[:, 1], quat[:, 2], quat[:, 3]
+        yaw = torch.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
+        return yaw.detach().cpu().clone()
+
     def _base_velocities() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         root_lin = raw.robot.data.root_lin_vel_b
         root_ang = raw.robot.data.root_ang_vel_b
@@ -177,7 +183,9 @@ def main() -> int:
     stand_falls = 0
     stand_time_outs = 0
     stand_start_xy = _relative_xy()
+    stand_start_yaw = _relative_yaw()
     stand_xy: list[torch.Tensor] = []
+    stand_yaw: list[torch.Tensor] = []
     stand_vx: list[torch.Tensor] = []
     stand_vy: list[torch.Tensor] = []
     stand_wz: list[torch.Tensor] = []
@@ -188,6 +196,7 @@ def main() -> int:
             stand_falls += int(raw.reset_terminated.sum().item())
             stand_time_outs += int(raw.reset_time_outs.sum().item())
             stand_xy.append(_relative_xy())
+            stand_yaw.append(_relative_yaw())
             vx, vy, wz = _base_velocities()
             stand_vx.append(vx)
             stand_vy.append(vy)
@@ -245,6 +254,29 @@ def main() -> int:
                 "net_xy_max": float(net_xy.max().item()),
                 "max_xy_displacement_mean": float(displacement.max(dim=0).values.mean().item()),
                 "path_length_mean": float(path.mean().item()),
+                "net_yaw_mean_deg": float(
+                    torch.atan2(
+                        torch.sin(torch.stack(stand_yaw)[-1] - stand_start_yaw),
+                        torch.cos(torch.stack(stand_yaw)[-1] - stand_start_yaw),
+                    )
+                    .abs()
+                    .mean()
+                    .item()
+                    * 180.0
+                    / math.pi
+                ),
+                "max_yaw_displacement_mean_deg": float(
+                    torch.atan2(
+                        torch.sin(torch.stack(stand_yaw) - stand_start_yaw.unsqueeze(0)),
+                        torch.cos(torch.stack(stand_yaw) - stand_start_yaw.unsqueeze(0)),
+                    )
+                    .abs()
+                    .max(dim=0)
+                    .values.mean()
+                    .item()
+                    * 180.0
+                    / math.pi
+                ),
             }
         )
 
@@ -269,7 +301,9 @@ def main() -> int:
             f"net_xy_mean={stand_metrics.get('net_xy_mean', float('nan')):.4f} "
             f"net_xy_max={stand_metrics.get('net_xy_max', float('nan')):.4f} "
             f"max_xy_disp_mean={stand_metrics.get('max_xy_displacement_mean', float('nan')):.4f} "
-            f"path_mean={stand_metrics.get('path_length_mean', float('nan')):.4f}"
+            f"path_mean={stand_metrics.get('path_length_mean', float('nan')):.4f} "
+            f"net_yaw_mean_deg={stand_metrics.get('net_yaw_mean_deg', float('nan')):.2f} "
+            f"max_yaw_disp_mean_deg={stand_metrics.get('max_yaw_displacement_mean_deg', float('nan')):.2f}"
         )
     print(
         f"{'scenario':<16} {'vx_cmd':>7} {'wz_cmd':>7} {'vx_mean':>8} "

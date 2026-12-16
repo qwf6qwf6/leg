@@ -1,13 +1,13 @@
 seed: 101
 device: cuda:0
 num_steps_per_env: 24
-max_iterations: 2000
+max_iterations: 1000
 empirical_normalization: false
 obs_groups: {}
 clip_actions: null
 save_interval: 100
 experiment_name: wheel_legged_flat
-run_name: v2_stand_move_ft
+run_name: v2_xy_hold_ft
 logger: tensorboard
 neptune_project: isaaclab
 wandb_project: isaaclab
@@ -50,7 +50,7 @@ algorithm:
   symmetry_cfg: null
 runner_class: OnPolicyRunner
 launch_checkpoint:
-  path: "/home/user/\u684C\u9762/leg/isaac/wheeled-legged_RL-main/pretrained/wheel_legged_v2_flat/model_6000.pt"
-  dir: "/home/user/\u684C\u9762/leg/isaac/wheeled-legged_RL-main/pretrained/wheel_legged_v2_flat"
-  file: model_6000.pt
+  path: "/home/user/\u684C\u9762/leg/isaac/wheeled-legged_RL-main/logs/rsl_rl/wheel_legged_flat/2026-12-16_08-28-45_v2_yaw_hold_ft/model_9000.pt"
+  dir: "/home/user/\u684C\u9762/leg/isaac/wheeled-legged_RL-main/logs/rsl_rl/wheel_legged_flat/2026-12-16_08-28-45_v2_yaw_hold_ft"
+  file: model_9000.pt
   resume_training: true

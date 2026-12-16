@@ -443,6 +443,14 @@ class RemoteControlState:
         self._trajectory_max_points = 2000
         self._trajectory_generation = 0
         self._version = 0
+        # Zero-command hold assist: the current V2 observation has no absolute
+        # yaw/position, so the policy alone has a small residual drift.  The
+        # playback controller closes that loop with the existing vx/wz inputs.
+        self._assist_active = False
+        self._assist_yaw_ref = 0.0
+        self._assist_xy_ref = (0.0, 0.0)
+        self._assist_enter_time = 0.0
+        self._assist_settled = False
 
     @staticmethod
     def _clamp(value: float, bounds: tuple[float, float]) -> float:
@@ -511,12 +519,55 @@ class RemoteControlState:
             wz = self._command["wz"]
             height = self._command["height"]
         env_unwrapped = env.unwrapped
+        robot = getattr(env_unwrapped, "robot", None)
+        data = getattr(robot, "data", None)
+        assist_vx = 0.0
+        assist_wz = 0.0
+        if abs(vx) < 1e-9 and abs(wz) < 1e-9 and data is not None:
+            try:
+                position = data.root_pos_w[0]
+                x = _scalar(position[0], 0.0) or 0.0
+                y = _scalar(position[1], 0.0) or 0.0
+                yaw = _yaw_from_quat(data.root_quat_w[0]) or 0.0
+                real_vx = _scalar(data.root_lin_vel_b[0, 0], 0.0) or 0.0
+                real_wz = _scalar(data.root_ang_vel_b[0, 2], 0.0) or 0.0
+                now = time.monotonic()
+                if not self._assist_active:
+                    self._assist_active = True
+                    self._assist_yaw_ref = yaw
+                    self._assist_xy_ref = (x, y)
+                    self._assist_enter_time = now
+                    self._assist_settled = False
+                if not self._assist_settled:
+                    if now - self._assist_enter_time >= 0.6:
+                        self._assist_settled = True
+                    else:
+                        # Let the base finish coasting; only hold heading.
+                        self._assist_xy_ref = (x, y)
+                yaw_error = math.atan2(
+                    math.sin(self._assist_yaw_ref - yaw),
+                    math.cos(self._assist_yaw_ref - yaw),
+                )
+                assist_wz = self._clamp(2.0 * yaw_error, (-0.5, 0.5))
+                if self._assist_settled:
+                    dx = self._assist_xy_ref[0] - x
+                    dy = self._assist_xy_ref[1] - y
+                    forward_error = dx * math.cos(yaw) + dy * math.sin(yaw)
+                    assist_vx = self._clamp(
+                        3.0 * forward_error - 0.4 * real_vx, (-0.4, 0.4)
+                    )
+            except (AttributeError, IndexError, TypeError, ValueError, RuntimeError):
+                assist_vx = 0.0
+                assist_wz = 0.0
+        else:
+            self._assist_active = False
+            self._assist_settled = False
         command = getattr(env_unwrapped, "command", None)
         if command is not None:
             try:
-                command[0, 0] = vx
+                command[0, 0] = vx + assist_vx
                 command[0, 1] = 0.0
-                command[0, 2] = wz
+                command[0, 2] = wz + assist_wz
             except (IndexError, TypeError):
                 pass
         height_cmd = getattr(env_unwrapped, "height_cmd", None)

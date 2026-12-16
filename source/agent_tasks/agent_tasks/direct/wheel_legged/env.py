@@ -158,6 +158,10 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         self.height_cmd = self.cmd_height
         self._manual_commands = False
         self._command_resample_timer = torch.zeros(n, device=self.device)
+        self._yaw_hold_ref = torch.zeros(n, device=self.device)
+        self._yaw_hold_active_prev = torch.zeros(n, dtype=torch.bool, device=self.device)
+        self._stand_xy_ref = torch.zeros(n, 2, device=self.device)
+        self._stand_xy_active_prev = torch.zeros(n, dtype=torch.bool, device=self.device)
         self.cmd_scale = float(self.profile.commands.scale_init)
         if self.cfg.command_scale_override is not None:
             self.cmd_scale = float(self.cfg.command_scale_override)
@@ -360,6 +364,7 @@ class WheelLeggedFlatEnv(DirectRLEnv):
     def _get_rewards(self) -> torch.Tensor:
         root_quat = self.robot.data.root_quat_w
         roll, pitch = _euler_from_quat(root_quat)
+        yaw = _yaw_from_quat(root_quat)
         vx = self.robot.data.root_lin_vel_b[:, 0]
         vy = self.robot.data.root_lin_vel_b[:, 1]
         wz = self.robot.data.root_ang_vel_b[:, 2]
@@ -370,16 +375,34 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         reward = reward + self.cfg.rew_track_wz * torch.exp(-2.0 * (wz - self.cmd_wz) ** 2)
         reward = reward + self.cfg.rew_track_vx_square * (vx - self.cmd_vx) ** 2
         reward = reward + self.cfg.rew_track_wz_square * (wz - self.cmd_wz) ** 2
-        stand_lin_mask = (
-            torch.abs(self.cmd_vx) < float(self.cfg.standstill_command_threshold)
-        ).to(torch.float)
-        stand_wz_mask = (
-            torch.abs(self.cmd_wz) < float(self.cfg.standstill_command_threshold)
-        ).to(torch.float)
+        stand_lin_active = torch.abs(self.cmd_vx) < float(
+            self.cfg.standstill_command_threshold
+        )
+        stand_lin_mask = stand_lin_active.to(torch.float)
+        yaw_hold_active = torch.abs(self.cmd_wz) < float(
+            self.cfg.standstill_command_threshold
+        )
+        stand_wz_mask = yaw_hold_active.to(torch.float)
         reward = reward + self.cfg.rew_stand_lin * (
             torch.abs(vx) + torch.abs(vy)
         ) * stand_lin_mask
         reward = reward + self.cfg.rew_stand_wz * torch.abs(wz) * stand_wz_mask
+        xy = self.robot.data.root_pos_w[:, :2] - self.scene.env_origins[:, :2]
+        stand_xy_new = stand_lin_active & ~self._stand_xy_active_prev
+        self._stand_xy_ref = torch.where(
+            stand_xy_new.unsqueeze(-1), xy, self._stand_xy_ref
+        )
+        xy_err_sq = torch.sum((xy - self._stand_xy_ref) ** 2, dim=-1)
+        reward = reward + self.cfg.rew_stand_xy_pose * xy_err_sq * stand_lin_mask
+        self._stand_xy_active_prev.copy_(stand_lin_active)
+        yaw_hold_new = yaw_hold_active & ~self._yaw_hold_active_prev
+        self._yaw_hold_ref = torch.where(yaw_hold_new, yaw, self._yaw_hold_ref)
+        yaw_err = torch.atan2(
+            torch.sin(yaw - self._yaw_hold_ref),
+            torch.cos(yaw - self._yaw_hold_ref),
+        )
+        reward = reward + self.cfg.rew_yaw_hold * yaw_err**2 * stand_wz_mask
+        self._yaw_hold_active_prev.copy_(yaw_hold_active)
         reward = reward + self.cfg.rew_upright * torch.exp(
             -self.cfg.upright_scale * (roll**2 + pitch**2)
         )
@@ -432,6 +455,10 @@ class WheelLeggedFlatEnv(DirectRLEnv):
 
         self.actions[env_ids] = 0.0
         self.previous_actions[env_ids] = 0.0
+        # A newly reset episode must establish a fresh zero-yaw heading
+        # reference on its first reward step.
+        self._yaw_hold_active_prev[env_ids] = False
+        self._stand_xy_active_prev[env_ids] = False
         self._resample_commands(env_ids)
 
 
@@ -441,6 +468,12 @@ def _euler_from_quat(quat: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     roll = torch.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y))
     pitch = torch.asin(torch.clamp(2 * (w * y - z * x), -1.0, 1.0))
     return roll, pitch
+
+
+def _yaw_from_quat(quat: torch.Tensor) -> torch.Tensor:
+    """Return yaw about the world z axis from an (w, x, y, z) quaternion."""
+    w, x, y, z = quat[:, 0], quat[:, 1], quat[:, 2], quat[:, 3]
+    return torch.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
 
 
 def _sanitize_class_suffix(text: str) -> str:

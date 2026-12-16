@@ -128,6 +128,8 @@ class WheelLeggedFlatEnvCfg(DirectRLEnvCfg):
     standstill_command_threshold: float = 0.1
     rew_stand_lin: float = 0.0
     rew_stand_wz: float = 0.0
+    rew_yaw_hold: float = 0.0
+    rew_stand_xy_pose: float = 0.0
     rew_track_vx_square: float = 0.0
     rew_track_wz_square: float = 0.0
     command_resample_time_range: tuple[float, float] | None = None
@@ -147,13 +149,19 @@ class WheelLeggedFlatFineTuneEnvCfg(WheelLeggedFlatEnvCfg):
     A fifth of the command resamples are zero (stand still), commands are
     refreshed every 5--15 s like the SCUT command generator, and the tracking
     reward uses both dense exponential and squared velocity errors.  Zero
-    commands additionally penalize residual base linear and yaw velocities.
+    commands additionally penalize residual base linear and yaw velocities;
+    whenever the yaw-rate command is near zero the base also holds the heading
+    it had when that zero-yaw segment started, and while the forward command
+    is near zero it holds the XY position from the start of that stand/turn
+    segment.
     """
 
     standing_fraction: float = 0.2
     standstill_command_threshold: float = 0.1
     rew_stand_lin: float = -1.0
-    rew_stand_wz: float = -0.5
+    rew_stand_wz: float = -1.0
+    rew_yaw_hold: float = -1.0
+    rew_stand_xy_pose: float = -1.0
     rew_track_vx_square: float = -1.0
     rew_track_wz_square: float = -1.0
     command_resample_time_range: tuple[float, float] = (5.0, 15.0)

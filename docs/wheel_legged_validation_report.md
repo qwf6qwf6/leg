@@ -162,11 +162,14 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 ### 5.5 最终交付与验证
 
 - 最终权重、配置、评测数据与说明放在 `pretrained/wheel_legged_v2_flat/`：
-  `model_8000.pt`（当前最终，见 5.8）、`model_6000.pt`（细调前基线）、
-  `params/env.yaml`、`params/agent.yaml`、`eval_metrics.json`、
+  `model_10000.pt`（当前最终，见 5.9）、`model_8000.pt`、`model_6000.pt`
+  历史基线、`params/env.yaml`、`params/agent.yaml`、`eval_metrics.json`、
+  `eval_metrics_model_9000_yaw_hold.json`、
+  `eval_metrics_model_8000_yaw_baseline.json`、
   `eval_metrics_model_6000_baseline.json`、`README.md`。
-- 评测后检查：`check_checkpoint.py` 对 V2 最终权重 PASS；headless
-  `play_compat.py` 加载 V2 最终权重并打印 `Playback finished: steps=50`；
+- 评测后检查（5.4–5.8 阶段，model_6000/model_8000）：`check_checkpoint.py`
+  对 V2 权重 PASS；headless `play_compat.py` 加载 V2 权重并打印
+  `Playback finished: steps=50`；
   华南虎 26k 权重 headless Play 同样 rc=0；V1 `isaac_env_smoke`（8 环境、
   零动作）50 步 0 摔倒，观测仍为 25 维。V2 静态校验 PASS（保留 2 条惯量/
   质心警告），V1/V2 checkpoint guard 单元测试覆盖互拒。
@@ -174,8 +177,8 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   切换；V1 的 300 轮权重仍在 `pretrained/wheel_legged_v1_flat/`，但只作为
   V1 链路验证和对照，不是速度跟踪控制器。
 
-> 5.8 的站立/移动细调完成后，当前最终权重为 `model_8000.pt`；
-> `model_6000.pt` 保留为细调前的对照基线。
+> 5.8 的站立/移动细调得到 `model_8000.pt`；5.9 的自转修复后，当前最终
+> 权重为 `model_10000.pt`，`model_8000.pt`/`model_6000.pt` 保留为对照。
 
 ### 5.6 手动键盘回放
 
@@ -275,17 +278,64 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
   headless `play_compat.py --max_steps 50` 加载 `model_8000.pt` 返回 rc=0
   并打印 `Playback finished: steps=50`。
 
+### 5.9 零指令自转修复（model_10000）
+
+- 2026-12-16 在线测试发现 `model_8000` 在零指令时持续自转：实时采样约
+  **1.2°/s**，20 s 无头评测净偏航均值 **51.54°**；5.8 只统计了瞬时
+  `|wz|` 和 XY 漂移，漏掉了累计偏航，因此没有暴露这个问题。
+- 根因：V2 的 29 维 policy 观测包含 base 线速度/角速度、关节和命令，
+  但不含绝对 yaw/XY。仅靠“零指令静止”的历史参考奖励无法被策略观测，
+  策略只能在统计上压低平均角速度，无法真正闭环到参考朝向/位置。
+- 代码与训练：
+  - `env_cfg.py/env.py` 增加 `rew_yaw_hold`（`|cmd_wz|<0.1` 时对进入
+    零偏航段时的 yaw 误差平方惩罚）并把 `rew_stand_wz` 加强为 -1.0；
+    `reward` 在 episode reset 和指令重采样时正确建立/清除参考。
+  - 从 `model_8000` 续训 1000 轮（`2026-12-16_08-28-45_v2_yaw_hold_ft`，
+    末轮奖励 3574.17，总 timesteps 24,576,000，耗时约 1136 s），得到
+    `model_9000`。纯策略 20 s 零指令净偏航降到 **15.97°**，但 XY 净漂移
+    因“靠前进修正偏航”恶化到 **0.730 m**，不验收。
+  - 再增加 `rew_stand_xy_pose`（`|cmd_vx|<0.1` 时惩罚相对进入该状态时
+    的 XY 位置误差），从 `model_9000` 续训 1000 轮
+    （`2026-12-16_08-49-49_v2_xy_hold_ft`，末轮奖励 3669.46，总
+    timesteps 24,576,000，耗时约 1057 s），得到 `model_10000`。纯策略
+    20 s 零指令：净偏航 **16.57°**、XY 净漂移 **0.681 m**、平均
+    `|vx|=0.0329`、`|wz|=0.0348`；8 个移动场景平均 `|vx_err|=0.319`、
+    `|wz_err|=0.210`（`model_8000` 为 0.378/0.299），0 物理摔倒、0 超时。
+    两个保持奖励的参考量不可观测，因此仍未让纯策略绝对静止。
+- 手机/遥控回放控制层修复（`scripts/rsl_rl/play_remote.py`）：
+  `RemoteControlState.apply_to_env` 在 vx/wz 命令均为 0 时进入保持辅助，
+  立即用 `wz` 修正 yaw，约 0.6 s 停稳后再用 `vx` 修正 XY；一旦用户给
+  前进/转向指令，辅助立即退出。它利用已有 vx/wz 指令输入，不改模型、
+  观测或动作维度。`eval_policy_metrics.py` 也新增净偏航指标。
+  - 实时验证（model_10000 + 辅助）：启动后 14 s 零指令净偏航 **0.03°**、
+    XY 净漂移 **0.0015 m**；`forward` 4 s 后实际 `vx≈+0.125 m/s`、位移
+    约 0.27 m，`left` 2 s 后实际 `wz≈+1.56 rad/s`，命令均能正常生效；
+    停止后再零指令 10 s 净偏航约 -0.4°，但 XY 仍有约 0.13 m 的残余
+    滑动（位置辅助对速度响应偏慢）。
+- 当前最终归档：`model_10000.pt`、`eval_metrics.json`、
+  `eval_metrics_model_9000_yaw_hold.json`、
+  `eval_metrics_model_8000_yaw_baseline.json`；基线 `model_8000` 的净
+  偏航为 51.54°、XY 净漂移 0.122 m，纯策略下偏航明显降低、XY 变差。
+  若需要模型本身绝对原地静止，下一代模型应把 yaw/XY 参考并入观测并
+  改变指纹后重训。
+- 归档验证：`check_checkpoint.py` 对 `model_10000.pt`、`model_8000.pt`
+  均 PASS；checkpoint guard 正/反/缺元数据/旧版 SCUT 单元测试 PASS；
+  手机回放已实际加载 `model_10000.pt` 并完成上面两次在线零指令/移动/
+  保持测试。
+
 ## 6. 未完成/明确限制
 
 - V1 300 次是链路验证短训；V1 继续训练到 6299 仍无法跟踪，根因是气弹簧
   未建模。V2 训练到 6000 后能响应指令，但只达到部分速度跟踪；细调
-  `model_8000` 后零指令 20 s 净漂移降到 0.122 m、0 摔倒，移动阶段仍能
-  前进/后退/转向，但残余慢漂移和偏保守的前进速度仍未完全收敛；
+  `model_8000` 时零指令 XY 净漂移 0.122 m；`model_10000` 纯策略下净偏航
+  16.57°、XY 0.681 m，手机/遥控回放靠零指令保持辅助才接近静止；纯模型
+  仍缺绝对 yaw/XY 观测，不能自身严格原地静止；
 - V2 目前使用固件中的 350 N/腿常力近似，尚未按线性曲线/实车标定；关节
   限位和弹簧行程仍是交付占位值；
 - `R_shank`/`R_short1` 等 CAD 惯量/质心异常仍是已知警告；
 - 新模型没有 ONNX 导出、没有 MuJoCo 主动驱动/策略 sim2sim；
 - V2 训练经历 Harness 会话重启，最终结果是从 2500/3000/4000 等最近
   checkpoint 续跑得到的；细调阶段从 `model_6000` 续训 2000 轮，保存间隔
-  为 100 轮，不是一次无中断的长训；
+  为 100 轮，之后从 `model_8000` 再续训两段各 1000 轮到 `model_10000`，
+  不是一次无中断的长训；
 - v1 在验证后不应原地修改；改版请用 `new_model_version.py` 新建版本。
