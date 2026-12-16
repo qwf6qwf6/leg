@@ -33,6 +33,24 @@ parser.add_argument("--task", type=str, default=None, help="Name of the task.")
 parser.add_argument("--real-time", action="store_true", default=False, help="Run in real-time, if possible.")
 parser.add_argument("--keyboard", action="store_true", default=False, help="Whether to use keyboard.")
 parser.add_argument(
+    "--follow_camera",
+    action="store_true",
+    default=False,
+    help="Lock the viewport camera to the robot. Disabled by default; press C to sync the free camera.",
+)
+parser.add_argument(
+    "--impulse_torque",
+    type=float,
+    default=1.2,
+    help="Shift+click impulse torque about the base local Y axis (N*m, default 1.2).",
+)
+parser.add_argument(
+    "--impulse_steps",
+    type=int,
+    default=6,
+    help="Number of control steps for the Shift+click impulse torque (default 6 = 0.12 s).",
+)
+parser.add_argument(
     "--keyboard_episode_length_s",
     type=float,
     default=None,
@@ -108,9 +126,38 @@ parser.add_argument(
 )
 # append RSL-RL cli arguments
 cli_args.add_rsl_rl_args(parser)
+# Optional viewport render resolution.  The GUI window remains the same size,
+# but lowering the internal render resolution can raise the Isaac Sim loop
+# rate on laptop GPUs that struggle to render 1280x720 every control step.
+parser.add_argument(
+    "--width",
+    type=int,
+    default=1280,
+    help="Internal viewport render width (default: 1280; lower values may raise GUI FPS).",
+)
+parser.add_argument(
+    "--height",
+    type=int,
+    default=720,
+    help="Internal viewport render height (default: 720; lower values may raise GUI FPS).",
+)
 # append AppLauncher cli args
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
+
+# Mouse-driven disturbance forces require CPU PhysX.  GPU direct-GPU physics
+# rejects addForce/addTorque on articulation links, which would make
+# Shift+drag emit PhysX errors instead of pulling the robot.
+if (
+    (args_cli.remote_control or args_cli.keyboard)
+    and not getattr(args_cli, "headless", False)
+    and args_cli.device != "cpu"
+):
+    print(
+        "[INFO] 手动交互回放启用 CPU PhysX（鼠标拖动施加外力需要），"
+        f"覆盖 device={args_cli.device}"
+    )
+    args_cli.device = "cpu"
 # always enable cameras to record video
 if args_cli.video:
     args_cli.enable_cameras = True
@@ -152,6 +199,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from keyboard_controller import Se3KeyboardMobile, Se3KeyboardMobileCfg
 from play_trajectory import PlayTrajectoryRecorder, PlayTrajectoryTrail
 from play_remote import RemoteControlServer, RemoteControlState
+from play_interaction import PlaybackInteraction
 
 try:
     PLOT_AVAILABLE = True
@@ -222,10 +270,12 @@ class _BarlowTwinsTorchScriptPolicy:
         return self.model(obs_prop, obs_hist)
 
 
-def camera_follow(env):
+def camera_follow(env, snap: bool = False):
     """相机跟随机器人移动"""
     # 如果smooth_camera_positions属性不存在，则初始化为空列表
     if not hasattr(camera_follow, "smooth_camera_positions"):
+        camera_follow.smooth_camera_positions = []
+    if snap:
         camera_follow.smooth_camera_positions = []
     # 获取机器人位置和方向
     robot_pos = env.unwrapped.scene["robot"].data.root_pos_w[0]
@@ -772,6 +822,44 @@ def main():
             trajectory_recorder = None
             trajectory_trail = None
 
+    # Interactive camera and disturbance controls are intentionally independent
+    # of the policy: the viewport is left free by default, C re-frames the robot,
+    # Shift+click applies a short torque impulse and Shift+drag uses Isaac Sim's
+    # native interactive force (which needs CPU PhysX).
+    camera_locked = bool(
+        args_cli.follow_camera and (args_cli.keyboard or args_cli.remote_control)
+    )
+    playback_interaction = None
+    if not getattr(args_cli, "headless", False) and (
+        args_cli.keyboard or args_cli.remote_control
+    ):
+        try:
+            camera_follow(env, snap=True)
+        except Exception as exc:
+            print(f"[WARNING] 初始视角设置失败: {exc}")
+        try:
+            playback_interaction = PlaybackInteraction(
+                env,
+                impulse_torque=args_cli.impulse_torque,
+                impulse_steps=args_cli.impulse_steps,
+            )
+        except Exception as exc:
+            print(f"[WARNING] 交互扰动功能初始化失败: {exc}")
+        if camera_locked:
+            print("[INFO] 相机自动跟随已开启（--follow_camera）。")
+        else:
+            print("[INFO] 视角未锁定：右键旋转/滚轮缩放；按 C 把视角同步回机器人。")
+        print(
+            "[INFO] 扰动：Shift+左键拖动=持续拉力；Shift+左键快速单击=冲击力矩；"
+            "也可按 T 施加冲击力矩。"
+        )
+        robot_device = getattr(env.unwrapped, "device", None)
+        if robot_device is not None and str(robot_device).startswith("cuda"):
+            print(
+                "[WARNING] 当前物理设备为 CUDA；Shift+拖动可能触发 PhysX direct-GPU "
+                "addForce 限制，交互拖动请使用 --device cpu 启动。"
+            )
+
     # simulate environment
     play_step = 0
     slip_sum = 0.0
@@ -780,6 +868,14 @@ def main():
     slip_max = 0.0
     while simulation_app.is_running():
         start_time = time.time()
+        if playback_interaction is not None:
+            playback_interaction.poll_inputs()
+        if playback_interaction is not None and playback_interaction.consume_camera_sync():
+            try:
+                camera_follow(env, snap=True)
+                print("[INFO] 视角已同步到机器人（C）")
+            except Exception as exc:
+                print(f"[WARNING] 视角同步失败: {exc}")
         if remote_state is not None:
             if remote_state.consume_restart():
                 # Env reset writes into tensors that were produced during
@@ -904,6 +1000,8 @@ def main():
                         print(f"[调试] 跳跃窗口: 剩余步数={remaining}, 最高高度={max_jump_h:.3f} m, 目标={target_jump_h:.3f} m")
             # env stepping
             # RslRlVecEnvWrapper返回4个值: obs, rewards, dones, extras
+            if playback_interaction is not None:
+                playback_interaction.before_step()
             step_result = env.step(actions)
             if len(step_result) == 4:
                 obs, rewards, dones, extras = step_result
@@ -914,6 +1012,8 @@ def main():
                 # 兼容新版本gymnasium API（5个返回值）
                 obs, rewards, terminated, truncated, extras = step_result
 
+            if playback_interaction is not None:
+                playback_interaction.after_step()
             play_step += 1
             if trajectory_recorder is not None:
                 trajectory_recorder.record(play_step)
@@ -1096,8 +1196,8 @@ def main():
             except Exception as e:
                 print(f"[WARNING] Plotter update failed: {e}")
         
-        # 相机跟随
-        if args_cli.keyboard or args_cli.remote_control:
+        # 相机跟随只在显式 --follow_camera 时启用；默认保持自由视角。
+        if camera_locked:
             camera_follow(env)
         
         timestep += 1
@@ -1154,6 +1254,8 @@ def main():
             print("[INFO] 手机遥控服务已停止")
         except Exception as exc:
             print(f"[WARNING] 手机遥控服务停止失败: {exc}")
+    if playback_interaction is not None:
+        playback_interaction.close()
     
     # close the simulator
     env.close()

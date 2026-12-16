@@ -352,6 +352,23 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 - 离线 mock 页面（无 SSE、回退 500 ms 轮询）预览显示 `刷新率 2.0 FPS`，
   与轮询频率一致；实际手机回放由 SSE 推动，刷新率随回放状态频率变化。
 
+### 5.13 手动回放自由视角与外部扰动
+
+- 手动 GUI 回放默认解除相机跟随（`--follow_camera` 才恢复锁定）；按 **C**
+  重新把视角同步到机器人，实际测试日志打印
+  `[INFO] 视角已同步到机器人（C）`。
+- Shift+左键拖动使用 Isaac Sim 原生 interactive force，对点中的连杆施加
+  持续拉力；CPU PhysX 下实测可移动/扰动 model_11200 且无
+  `addForce` PhysX 报错。GPU direct API 会拒绝 articulation link 的
+  `addForce`，因此 `--remote_control`/`--keyboard` 手动回放会自动切到 CPU。
+- Shift+左键快速单击通过鼠标状态轮询/事件识别，对 base 局部 Y 轴施加
+  `--impulse_torque`（默认 1.2 N·m）× `--impulse_steps`（默认 6 个控制步）
+  的外部冲击力矩；按 **T** 也可触发。已实测日志打印
+  `[INFO] 施加外部冲击力矩（局部 Y 轴 1.20 N·m，6 个控制步）`。
+  Shift+拖动时点击判定会因位移超过阈值而取消，只保留持续拉力。
+- CPU 手动回放实测模型可正常推理、手机页正常，状态更新约 **18.5 FPS**；
+  相机与扰动输入不改变模型或训练代码。
+
 ## 6. 未完成/明确限制
 
 - V1 300 次是链路验证短训；V1 继续训练到 6299 仍无法跟踪，根因是气弹簧

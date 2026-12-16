@@ -218,7 +218,7 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 手机控制：`play_compat.py` 加 `--remote_control --remote_port 8765` 会启动
 带随机 token 的 HTTP 服务，日志会打印本地控制页地址；再通过 localtunnel
 等隧道暴露该端口，即可在手机浏览器点按 W/S/A/D 式按钮移动。该模式自动
-启用手动指令、相机跟随、实际轨迹记录和视口轨迹显示；启动命令与手机端
+启用手动指令、实际轨迹记录和视口轨迹显示；启动命令与手机端
 的注意事项见 `pretrained/wheel_legged_v2_flat/README.md`。手机页面也会显示
 一条简单的实际 XY 轨迹（起点、当前点），并通过 SSE 实时推送状态和增量
 轨迹（当前点的黄色箭头表示车头朝向；右上角显示状态更新刷新率 FPS），
@@ -226,6 +226,10 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 手机页的“重启回放”按钮会通过 `/api/action` 的 `restart` 请求重置环境
 episode（初始位姿、命令归零、清空页面轨迹），不同于只清零速度和默认高度
 的旧“复位”按钮。
+手动回放默认不锁视角：右键/滚轮自由观察，按 C 同步视角；需要自动跟随时
+加 `--follow_camera`。外部扰动：Shift+左键拖动持续施力，Shift+左键快速
+单击施加冲击力矩，T 也触发同一冲击力矩。鼠标拖动必须使用 CPU PhysX，
+手动回放启动时会自动切到 CPU。
 由于 V2 的 29 维观测不含绝对 yaw/XY，当前手机/遥控回放在 vx/wz 命令都
 为 0 时会启用零指令保持辅助（`play_remote.RemoteControlState`）闭环修正
 yaw 和停稳后的 XY；用户再给移动指令时辅助退出。纯策略本身仍有残余漂移，
