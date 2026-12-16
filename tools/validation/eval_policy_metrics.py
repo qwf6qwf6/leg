@@ -6,7 +6,8 @@ forward/backward/turn commands and report tracking, base height, tilt and
 falls.  The zero-command phase additionally reports XY drift and mean base
 velocity magnitudes; the episode length is temporarily extended so the
 stand and command phases are not split by an episode timeout reset.  No GUI
-window is opened.
+window is opened.  Command scenarios also report actual vx/wz/height standard
+deviations and mean tilt so gait smoothing can be compared between models.
 
 Example:
 
@@ -307,8 +308,8 @@ def main() -> int:
         )
     print(
         f"{'scenario':<16} {'vx_cmd':>7} {'wz_cmd':>7} {'vx_mean':>8} "
-        f"{'|vx_err|':>9} {'wz_mean':>8} {'|wz_err|':>9} {'height':>8} "
-        f"{'max_tilt':>9} {'falls':>6}"
+        f"{'|vx_err|':>9} {'vx_std':>7} {'wz_mean':>8} {'|wz_err|':>9} "
+        f"{'height':>8} {'h_std':>6} {'tilt_mean':>9} {'max_tilt':>9} {'falls':>6}"
     )
     for index, (name, vx_cmd, wz_cmd) in enumerate(scenarios):
         start = index * per
@@ -317,15 +318,24 @@ def main() -> int:
         count = int(mask.sum().item())
         if count == 0:
             rows.append({"scenario": name, "vx_cmd": vx_cmd, "wz_cmd": wz_cmd, "samples": 0})
-            print(f"{name:<16} {vx_cmd:7.2f} {wz_cmd:7.2f} {'n/a':>8} {'n/a':>9} {'n/a':>8} {'n/a':>9} {'n/a':>8} {'n/a':>9} {0:6d}")
+            print(f"{name:<16} {vx_cmd:7.2f} {wz_cmd:7.2f} {'n/a':>8} {'n/a':>9} {'n/a':>7} {'n/a':>8} {'n/a':>9} {'n/a':>8} {'n/a':>6} {'n/a':>9} {'n/a':>9} {0:6d}")
             continue
         def masked_mean(key: str) -> float:
             return float(stacked[key][:, start:end][mask].mean().item())
+        def masked_std(key: str) -> float:
+            values = stacked[key][:, start:end][mask]
+            if values.numel() < 2:
+                return 0.0
+            return float(values.std(unbiased=False).item())
         vx_mean = masked_mean("vx")
         vx_err = masked_mean("err_vx")
+        vx_std = masked_std("vx")
         wz_mean = masked_mean("wz")
         wz_err = masked_mean("err_wz")
+        wz_std = masked_std("wz")
         height_mean = masked_mean("height")
+        height_std = masked_std("height")
+        tilt_mean = masked_mean("tilt")
         max_tilt = float(stacked["tilt"][:, start:end][mask].max().item())
         falls = int(stacked["done"][:, start:end].sum().item())
         rows.append(
@@ -336,16 +346,21 @@ def main() -> int:
                 "samples": count,
                 "vx_mean": vx_mean,
                 "abs_vx_error": vx_err,
+                "vx_std": vx_std,
                 "wz_mean": wz_mean,
                 "abs_wz_error": wz_err,
+                "wz_std": wz_std,
                 "height_mean": height_mean,
+                "height_std": height_std,
+                "tilt_mean": tilt_mean,
                 "max_tilt": max_tilt,
                 "falls": falls,
             }
         )
         print(
             f"{name:<16} {vx_cmd:7.2f} {wz_cmd:7.2f} {vx_mean:8.3f} "
-            f"{vx_err:9.3f} {wz_mean:8.3f} {wz_err:9.3f} {height_mean:8.3f} "
+            f"{vx_err:9.3f} {vx_std:7.3f} {wz_mean:8.3f} {wz_err:9.3f} "
+            f"{height_mean:8.3f} {height_std:6.3f} {tilt_mean:9.3f} "
             f"{max_tilt:9.3f} {falls:6d}"
         )
 

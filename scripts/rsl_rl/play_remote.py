@@ -104,6 +104,8 @@ PAGE_HTML = r"""<!doctype html>
       <div class="metric"><div class="label">实际转向 wz</div><div class="value"><span id="act_wz">—</span><small>rad/s</small></div></div>
       <div class="metric"><div class="label">高度命令</div><div class="value"><span id="cmd_height">—</span><small>m</small></div></div>
       <div class="metric"><div class="label">实际高度</div><div class="value"><span id="act_height">—</span><small>m</small></div></div>
+      <div class="metric"><div class="label">左轮转速</div><div class="value"><span id="wheel_l">—</span><small>rad/s</small></div></div>
+      <div class="metric"><div class="label">右轮转速</div><div class="value"><span id="wheel_r">—</span><small>rad/s</small></div></div>
     </div>
     <div class="label" style="margin:10px 2px 0">世界坐标 x / y：<span id="act_pos">—</span></div>
   </section>
@@ -188,6 +190,8 @@ PAGE_HTML = r"""<!doctype html>
         $('cmd_height').textContent = fmt(c.height, 3);
         $('act_height').textContent = fmt(t.z, 3);
         $('height_center').textContent = fmt(c.height, 3);
+        $('wheel_l').textContent = fmt(t.wheel_left, 1);
+        $('wheel_r').textContent = fmt(t.wheel_right, 1);
         $('act_pos').textContent = t.x !== null && t.x !== undefined && t.y !== null && t.y !== undefined
           ? fmt(t.x, 2) + ' / ' + fmt(t.y, 2) : '—';
         if (
@@ -687,7 +691,16 @@ class RemoteControlState:
         env_unwrapped = env.unwrapped
         robot = getattr(env_unwrapped, "robot", None)
         data = getattr(robot, "data", None)
-        telemetry = {"x": None, "y": None, "z": None, "vx": None, "wz": None, "yaw": None}
+        telemetry = {
+            "x": None,
+            "y": None,
+            "z": None,
+            "vx": None,
+            "wz": None,
+            "yaw": None,
+            "wheel_left": None,
+            "wheel_right": None,
+        }
         if data is not None:
             try:
                 position = data.root_pos_w[0]
@@ -699,6 +712,15 @@ class RemoteControlState:
                     wz=_scalar(data.root_ang_vel_b[0, 2]),
                     yaw=_yaw_from_quat(data.root_quat_w[0]),
                 )
+                wheel_ids = getattr(env_unwrapped, "wheel_ids", None)
+                if wheel_ids is not None and len(wheel_ids) >= 2:
+                    try:
+                        telemetry.update(
+                            wheel_left=_scalar(data.joint_vel[0, wheel_ids[0]]),
+                            wheel_right=_scalar(data.joint_vel[0, wheel_ids[1]]),
+                        )
+                    except (AttributeError, IndexError, TypeError):
+                        pass
             except (AttributeError, IndexError, TypeError):
                 pass
         with self._lock:

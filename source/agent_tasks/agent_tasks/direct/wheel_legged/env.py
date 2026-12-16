@@ -367,7 +367,10 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         yaw = _yaw_from_quat(root_quat)
         vx = self.robot.data.root_lin_vel_b[:, 0]
         vy = self.robot.data.root_lin_vel_b[:, 1]
+        vz = self.robot.data.root_lin_vel_b[:, 2]
         wz = self.robot.data.root_ang_vel_b[:, 2]
+        wx = self.robot.data.root_ang_vel_b[:, 0]
+        wy = self.robot.data.root_ang_vel_b[:, 1]
         base_h = self.robot.data.root_pos_w[:, 2] - self.scene.env_origins[:, 2]
 
         reward = self.cfg.rew_alive * torch.ones(self.num_envs, device=self.device)
@@ -375,6 +378,8 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         reward = reward + self.cfg.rew_track_wz * torch.exp(-2.0 * (wz - self.cmd_wz) ** 2)
         reward = reward + self.cfg.rew_track_vx_square * (vx - self.cmd_vx) ** 2
         reward = reward + self.cfg.rew_track_wz_square * (wz - self.cmd_wz) ** 2
+        reward = reward + self.cfg.rew_base_lin_zy * (torch.abs(vy) + torch.abs(vz))
+        reward = reward + self.cfg.rew_base_ang_xy * (torch.abs(wx) + torch.abs(wy))
         stand_lin_active = torch.abs(self.cmd_vx) < float(
             self.cfg.standstill_command_threshold
         )

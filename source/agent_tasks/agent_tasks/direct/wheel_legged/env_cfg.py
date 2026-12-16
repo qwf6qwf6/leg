@@ -132,6 +132,10 @@ class WheelLeggedFlatEnvCfg(DirectRLEnvCfg):
     rew_stand_xy_pose: float = 0.0
     rew_track_vx_square: float = 0.0
     rew_track_wz_square: float = 0.0
+    # Gait-quality terms: penalize residual base lateral/vertical speed and
+    # roll/pitch rates so fine-tuning does not buy speed with body rocking.
+    rew_base_lin_zy: float = 0.0
+    rew_base_ang_xy: float = 0.0
     command_resample_time_range: tuple[float, float] | None = None
 
 
@@ -153,7 +157,9 @@ class WheelLeggedFlatFineTuneEnvCfg(WheelLeggedFlatEnvCfg):
     whenever the yaw-rate command is near zero the base also holds the heading
     it had when that zero-yaw segment started, and while the forward command
     is near zero it holds the XY position from the start of that stand/turn
-    segment.
+    segment.  For forward-gait smoothness the fine-tune also penalizes base
+    lateral/vertical speed and roll/pitch rates and strengthens upright,
+    height and action-rate terms.
     """
 
     standing_fraction: float = 0.2
@@ -162,6 +168,13 @@ class WheelLeggedFlatFineTuneEnvCfg(WheelLeggedFlatEnvCfg):
     rew_stand_wz: float = -1.0
     rew_yaw_hold: float = -1.0
     rew_stand_xy_pose: float = -1.0
-    rew_track_vx_square: float = -1.0
-    rew_track_wz_square: float = -1.0
+    rew_track_vx: float = 2.0
+    rew_track_wz: float = 1.2
+    rew_track_vx_square: float = -1.5
+    rew_track_wz_square: float = -1.2
+    rew_base_lin_zy: float = -0.5
+    rew_base_ang_xy: float = -0.3
+    rew_upright: float = 0.8
+    rew_height: float = 0.8
+    rew_action_rate: float = -0.02
     command_resample_time_range: tuple[float, float] = (5.0, 15.0)
