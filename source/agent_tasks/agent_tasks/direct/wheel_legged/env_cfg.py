@@ -108,6 +108,10 @@ class WheelLeggedFlatEnvCfg(DirectRLEnvCfg):
 
     # override command amplitude during Play / demos; None follows the curriculum
     command_scale_override: float | None = None
+    # Playback-only: hold the two wheel joints at their reset angle.  The
+    # learned policy is unchanged; wheel actions are ignored while the hip
+    # policy continues to run.
+    lock_wheels: bool = False
 
     # rewards (dimensionless values added every control step)
     rew_alive: float = 1.0

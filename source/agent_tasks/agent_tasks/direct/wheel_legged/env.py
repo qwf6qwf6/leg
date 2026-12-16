@@ -63,6 +63,11 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         super().__init__(cfg, render_mode, **kwargs)
 
         self._resolve_joints()
+        self._wheel_lock_positions = self.robot.data.default_joint_pos[
+            :, self.wheel_ids
+        ].clone()
+        if bool(getattr(cfg, "lock_wheels", False)):
+            self._configure_wheel_lock()
         self._init_buffers()
 
     # ------------------------------------------------------------------ model
@@ -116,6 +121,53 @@ class WheelLeggedFlatEnv(DirectRLEnv):
             dtype=torch.float,
             device=self.device,
         )
+
+    def _configure_wheel_lock(self) -> None:
+        """Make the wheel position targets stiff enough to act as a brake."""
+        actuators = getattr(self.robot, "actuators", None)
+        wheel_actuator = (
+            actuators.get("wheels") if isinstance(actuators, dict) else None
+        )
+        if wheel_actuator is None:
+            print(
+                f"[WARNING] {self.profile.profile_id}: 未找到 wheels 执行器，无法锁定轮子"
+            )
+            return
+        for name, value in (
+            ("stiffness", 80.0),
+            ("damping", 8.0),
+            ("effort_limit", 15.0),
+            ("effort_limit_sim", 15.0),
+        ):
+            tensor = getattr(wheel_actuator, name, None)
+            if torch.is_tensor(tensor):
+                with torch.no_grad():
+                    tensor.fill_(value)
+        print(
+            f"[INFO] 回放锁定轮子：{self.profile.profile_id} 轮关节固定为"
+            f" {self._wheel_lock_positions[0].tolist()} rad"
+        )
+        try:
+            # Hard-lock the wheel joints in PhysX as well: zero position range
+            # and zero allowed joint velocity.  This stops the position servo
+            # from chattering against ground contact.
+            self.robot.write_joint_position_limit_to_sim(
+                torch.zeros(
+                    (self.num_envs, len(self.wheel_ids), 2),
+                    device=self.device,
+                ),
+                joint_ids=self.wheel_ids,
+                warn_limit_violation=False,
+            )
+            self.robot.write_joint_velocity_limit_to_sim(
+                torch.zeros(
+                    (self.num_envs, len(self.wheel_ids)),
+                    device=self.device,
+                ),
+                joint_ids=self.wheel_ids,
+            )
+        except Exception as exc:
+            print(f"[WARNING] 轮关节硬限位写入失败，退回位置伺服锁定: {exc}")
 
     def _init_buffers(self) -> None:
         n = self.num_envs
@@ -310,14 +362,27 @@ class WheelLeggedFlatEnv(DirectRLEnv):
         hip_targets = torch.maximum(torch.minimum(hip_targets, self._joint_upper), self._joint_lower)
         self.robot.set_joint_position_target(hip_targets, joint_ids=self.hip_ids)
 
-        wheel_targets = self.wheel_signs.unsqueeze(0) * self.wheel_velocity_scale * wheel_actions
-        self.robot.set_joint_velocity_target(wheel_targets, joint_ids=self.wheel_ids)
-        # Position error is zero for the speed-controlled wheels; this is the
-        # same convention used by the proven SCUT wheel velocity control.
-        self.robot.set_joint_position_target(
-            self.robot.data.joint_pos[:, self.wheel_ids],
-            joint_ids=self.wheel_ids,
-        )
+        if bool(getattr(self.cfg, "lock_wheels", False)):
+            # Playback-only wheel lock: ignore the policy's wheel commands and
+            # hold the wheel joints at their reset angle.  The hip policy is
+            # untouched and no retraining is required.
+            self.robot.set_joint_velocity_target(
+                torch.zeros_like(self._wheel_lock_positions),
+                joint_ids=self.wheel_ids,
+            )
+            self.robot.set_joint_position_target(
+                self._wheel_lock_positions,
+                joint_ids=self.wheel_ids,
+            )
+        else:
+            wheel_targets = self.wheel_signs.unsqueeze(0) * self.wheel_velocity_scale * wheel_actions
+            self.robot.set_joint_velocity_target(wheel_targets, joint_ids=self.wheel_ids)
+            # Position error is zero for the speed-controlled wheels; this is the
+            # same convention used by the proven SCUT wheel velocity control.
+            self.robot.set_joint_position_target(
+                self.robot.data.joint_pos[:, self.wheel_ids],
+                joint_ids=self.wheel_ids,
+            )
         if self.spring_force is not None:
             # Constant gas-spring force, applied to the prismatic spring
             # joints through their (non-policy) actuator group.

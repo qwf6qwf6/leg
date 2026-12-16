@@ -57,6 +57,12 @@ parser.add_argument(
     help="WASD viewport translation speed in m/s (default 1.0).",
 )
 parser.add_argument(
+    "--lock_wheels",
+    action="store_true",
+    default=False,
+    help="Playback-only: hold both wheel joints at their reset angle without retraining.",
+)
+parser.add_argument(
     "--keyboard_episode_length_s",
     type=float,
     default=None,
@@ -435,6 +441,12 @@ def main():
         args_cli.task, device=args_cli.device, num_envs=args_cli.num_envs, use_fabric=not args_cli.disable_fabric
     )
     env_cfg.play = True
+    if args_cli.lock_wheels:
+        if hasattr(env_cfg, "lock_wheels"):
+            env_cfg.lock_wheels = True
+            print("[INFO] 手动回放锁定轮子：不修改策略权重，不重新训练")
+        else:
+            print(f"[WARNING] 任务 {args_cli.task} 不支持 --lock_wheels，忽略")
     terrain_cfg = getattr(env_cfg, "terrain", None)
     if getattr(terrain_cfg, "terrain_type", None) == "generator" and hasattr(env_cfg, "play_terrain_debug_vis"):
         env_cfg.play_terrain_debug_vis = True
