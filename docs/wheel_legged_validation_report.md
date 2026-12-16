@@ -357,6 +357,11 @@ env PYTHONPATH="$PWD" OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y "$PY" \
 - 手动 GUI 回放默认解除相机跟随（`--follow_camera` 才恢复锁定）；按 **C**
   重新把视角同步到机器人，实际测试日志打印
   `[INFO] 视角已同步到机器人（C）`。
+- 手机遥控模式下 **W/S/A/D** 平移自由视角（keyboard 模式的 W/S/A/D 仍属于
+  机器人控制，不启用车移动）；按 **R** 发送一次完整回放重启请求，重置
+  episode、清空页面/视口轨迹并同步视角。WASD 已实测：W 按住时相机
+  eye/target 同步向当前朝向平移（例如 eye x -2.28→-2.02 m、target x
+  0.72→0.98 m），A/S/D 共用同一水平相机平移逻辑；R 已实测日志与重置行为。
 - Shift+左键拖动使用 Isaac Sim 原生 interactive force，对点中的连杆施加
   持续拉力；CPU PhysX 下实测可移动/扰动 model_11200 且无
   `addForce` PhysX 报错。GPU direct API 会拒绝 articulation link 的

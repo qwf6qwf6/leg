@@ -235,12 +235,14 @@ SSE 正常时反映回放状态频率，连接失败回退轮询或断线为零�
 更新频率受仿真步进和隧道延迟限制。
 
 **电脑端交互（自由视角与外部扰动）**：手动回放默认不再锁定相机，右键拖动
-旋转、滚轮缩放，按 **C** 把相机重新同步到机器人（`--follow_camera` 可恢复
-自动跟随）。Shift+左键**拖动**利用 Isaac Sim 原生交互模式对点中的连杆施加
-持续拉力；Shift+左键**快速单击**会对 base 局部 Y 轴施加一次 1.2 N·m、
-6 个控制步的冲击力矩（`--impulse_torque` / `--impulse_steps` 可调），按 **T**
-也可触发同一冲击力矩。交互拖动需要 CPU PhysX：`--remote_control` 或
-`--keyboard` 的手动回放启动时会自动切到 CPU，避免 GPU direct-API 下
+旋转、滚轮缩放；手机遥控模式下 **W/S/A/D** 平移视角，按 **C** 把相机重新
+同步到机器人（`--follow_camera` 可恢复自动跟随），按 **R** 重置当前回放
+episode（回到初始位姿、清空轨迹和手机页面路径）。键盘模式下 W/S/A/D 仍
+驱动机器人，不用作相机平移。Shift+左键**拖动**利用 Isaac Sim 原生交互模式
+对点中的连杆施加持续拉力；Shift+左键**快速单击**会对 base 局部 Y 轴施加一次
+1.2 N·m、6 个控制步的冲击力矩（`--impulse_torque` / `--impulse_steps` 可调），
+按 **T** 也可触发同一冲击力矩。交互拖动需要 CPU PhysX：`--remote_control`
+或 `--keyboard` 的手动回放启动时会自动切到 CPU，避免 GPU direct-API 下
 `addForce` 的 PhysX 报错。
 
 如果使用 localtunnel，首次用浏览器访问会看到 “Tunnel website ahead!”

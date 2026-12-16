@@ -51,6 +51,12 @@ parser.add_argument(
     help="Number of control steps for the Shift+click impulse torque (default 6 = 0.12 s).",
 )
 parser.add_argument(
+    "--camera_speed",
+    type=float,
+    default=1.0,
+    help="WASD viewport translation speed in m/s (default 1.0).",
+)
+parser.add_argument(
     "--keyboard_episode_length_s",
     type=float,
     default=None,
@@ -842,13 +848,20 @@ def main():
                 env,
                 impulse_torque=args_cli.impulse_torque,
                 impulse_steps=args_cli.impulse_steps,
+                camera_controls_enabled=bool(
+                    args_cli.remote_control and not camera_locked
+                ),
+                camera_speed=args_cli.camera_speed,
             )
         except Exception as exc:
             print(f"[WARNING] 交互扰动功能初始化失败: {exc}")
         if camera_locked:
             print("[INFO] 相机自动跟随已开启（--follow_camera）。")
         else:
-            print("[INFO] 视角未锁定：右键旋转/滚轮缩放；按 C 把视角同步回机器人。")
+            print(
+                "[INFO] 视角未锁定：右键旋转/滚轮缩放；按 C 把视角同步回机器人；"
+                "手机遥控模式下 W/S/A/D 平移视角。"
+            )
         print(
             "[INFO] 扰动：Shift+左键拖动=持续拉力；Shift+左键快速单击=冲击力矩；"
             "也可按 T 施加冲击力矩。"
@@ -876,6 +889,26 @@ def main():
                 print("[INFO] 视角已同步到机器人（C）")
             except Exception as exc:
                 print(f"[WARNING] 视角同步失败: {exc}")
+        if playback_interaction is not None and playback_interaction.consume_restart():
+            if remote_state is not None:
+                # Let the normal remote reset path below handle the actual
+                # environment reset (it also clears commands and assist state).
+                remote_state.action("restart")
+                print("[INFO] 键盘 R 请求重启回放")
+            else:
+                with torch.inference_mode():
+                    obs, _extras = env.reset()
+                if args_cli.keyboard and controller is not None:
+                    controller.reset()
+                if trajectory_trail is not None:
+                    trajectory_trail.reset()
+                if not getattr(args_cli, "headless", False):
+                    try:
+                        camera_follow(env, snap=True)
+                    except Exception:
+                        pass
+                print("[INFO] 键盘 R 重启回放：环境已重置到初始位姿")
+                continue
         if remote_state is not None:
             if remote_state.consume_restart():
                 # Env reset writes into tensors that were produced during
@@ -886,7 +919,12 @@ def main():
                 remote_state.update_telemetry(env)
                 if trajectory_trail is not None:
                     trajectory_trail.reset()
-                print("[INFO] 手机端请求重启回放：环境已重置到初始位姿")
+                if not getattr(args_cli, "headless", False):
+                    try:
+                        camera_follow(env, snap=True)
+                    except Exception:
+                        pass
+                print("[INFO] 回放重启请求：环境已重置到初始位姿")
                 continue
             remote_state.apply_to_env(env)
         # print(env.unwrapped.robot.data.applied_torque[0, env.unwrapped._spring_idx])
